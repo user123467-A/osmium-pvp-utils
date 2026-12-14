@@ -1,0 +1,48 @@
+{
+	"schemaVersion": 1,
+	"id": "${id}",
+	"version": "${version}",
+	"name": "${name}",
+	"description": "PvP helpers: pack mixer and tweaks, damage preview, tab info, potion timers, armor HUD, totem pop counter, potion and arrow counters. Type /osmiumpvp for the menu. Client-side only.",
+	"authors": [
+		"Not_osmium"
+	],
+	"contact": {
+		"homepage": "https://github.com/user123467-A/osmium-pvp-utils",
+		"sources": "https://github.com/user123467-A/osmium-pvp-utils",
+		"issues": "https://github.com/user123467-A/osmium-pvp-utils/issues"
+	},
+	"license": "MIT",
+	"icon": "assets/osmiumpvp/icon.png",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"osmiumpvp.platform.FabricEntry"
+		],
+		"osmiumpvp_menu": [
+			"osmiumpvp.packs.PacksMenu",
+			"osmiumpvp.damagepreview.DamagePreviewMenu",
+			"osmiumpvp.tabinfo.TabInfoMenu",
+			"osmiumpvp.potiontimer.PotionTimerMenu",
+			"osmiumpvp.armorhud.ArmorHudMenu",
+			"osmiumpvp.totems.TotemsMenu",
+			"osmiumpvp.potions.PotionsMenu",
+			"osmiumpvp.arrows.ArrowsMenu"
+		],
+		"osmiumpvp_commands": [
+			"osmiumpvp.packs.PacksMenu\$Commands",
+			"osmiumpvp.damagepreview.DamagePreviewMenu\$Commands"
+		]
+	},
+	"mixins": [
+		"osmiumpvp.packs.mixins.json",
+		"osmiumpvp.potiontimer.mixins.json",
+		"osmiumpvp.totems.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.10",
+		"minecraft": "${minecraft}",
+		"java": ">=${java}",
+		"fabric-api": "*"
+	}
+}

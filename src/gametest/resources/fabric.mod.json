@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "osmiumpvp-test",
+	"version": "1.0.0",
+	"name": "Osmium PvP Utils tests",
+	"environment": "client",
+	"entrypoints": {
+		"fabric-client-gametest": [
+			"osmiumpvp.test.TweaksTest",
+			"osmiumpvp.test.PackMixerTest",
+			"osmiumpvp.test.DamagePreviewTest",
+			"osmiumpvp.test.TabInfoTest",
+			"osmiumpvp.test.PvpHudTest",
+			"osmiumpvp.test.TotemTest",
+			"osmiumpvp.test.MenuTest"
+		],
+		"client": [
+			"osmiumpvp.test.TestCommands"
+		],
+		"osmiumpvp_commands": [
+			"osmiumpvp.test.TestCommands"
+		]
+	}
+}
