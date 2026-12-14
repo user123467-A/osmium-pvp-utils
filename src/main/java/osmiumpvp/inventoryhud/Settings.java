@@ -16,7 +16,10 @@ public final class Settings {
 
 	/** 2 from 1.0.1 on; files from 1.0.0 have none and get the new defaults once. */
 	public int version = 2;
-	public boolean enabled = true;
+	/** Off until you turn it on. */
+	public boolean enabled = false;
+	/** How solid it is, 0.1 (almost see-through) to 1. */
+	public float opacity = 1f;
 	/** Draw the vanilla hotbar frame behind the slots, so it looks like more hotbar rows. */
 	public boolean frame = true;
 	public boolean counts = true;
@@ -40,6 +43,10 @@ public final class Settings {
 				String text = Files.readString(FILE);
 				Settings s = GSON.fromJson(text, Settings.class);
 				if (s != null) {
+					if (!text.contains("\"opacity\"")) {
+						s.enabled = false; // before 1.0.4 it started on
+					}
+					s.opacity = Math.max(0.1f, Math.min(1f, s.opacity));
 					if (s.hud == null) {
 						s.hud = new Hud.Pos();
 					}
@@ -50,6 +57,12 @@ public final class Settings {
 			}
 		}
 		return new Settings();
+	}
+
+	/** 100% -> 90% -> ... -> 10% -> back to 100%. */
+	public void nextOpacity() {
+		int pct = Math.round(opacity * 10) - 1;
+		opacity = pct < 1 ? 1f : pct / 10f;
 	}
 
 	public void save() {

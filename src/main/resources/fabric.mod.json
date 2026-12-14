@@ -38,6 +38,7 @@
 	"mixins": [
 		"osmiumpvp.packs.mixins.json",
 		"osmiumpvp.potiontimer.mixins.json",
+		"osmiumpvp.inventoryhud.mixins.json",
 		"osmiumpvp.totems.mixins.json"
 	],
 	"depends": {

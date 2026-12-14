@@ -3,7 +3,10 @@ package osmiumpvp.inventoryhud;
 import osmiumpvp.platform.Platform;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
@@ -15,6 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.util.ARGB;
 
 /** Inventory HUD: your 27 inventory slots in three rows above the hotbar, lined up with it (or anywhere you move it). */
 public class InventoryHud {
@@ -23,6 +27,28 @@ public class InventoryHud {
 	private static final int W = 182;
 	private static final int ROW = 20;
 	private static final int H = ROW * 3 + 2;
+
+	/** While above 0 and below 1, items drawn get this opacity (see the mixins). */
+	private static float itemAlpha = 1f;
+	/** The game's item draw records made while fading, and their opacity; read when the items are put on screen. */
+	public static final Map<Object, Float> FADED = Collections.synchronizedMap(new WeakHashMap<>());
+
+	/** Called for every item drawn on screen: remembers ours if they should be see-through. */
+	public static void itemQueued(Object state) {
+		if (itemAlpha < 1f) {
+			FADED.put(state, itemAlpha);
+		}
+	}
+
+	/** The vertex color for an item draw: white, scaled down by its opacity (the item pipeline uses premultiplied alpha). */
+	public static int itemColor(Object state, int color) {
+		Float a = FADED.get(state);
+		if (a == null) {
+			return color;
+		}
+		int v = Math.round(a * 255);
+		return ARGB.color(v, v, v, v);
+	}
 
 	public void onInitializeClient() {
 		KeyMapping toggle = Platform.key(new KeyMapping("key.osmiumpvp.inventoryhud.toggle", InputConstants.Type.KEYBOARD,
@@ -101,11 +127,28 @@ public class InventoryHud {
 
 			@Override
 			public void draw(GuiGraphicsExtractor g) {
+				float a = s.opacity;
+				int alpha = Math.round(a * 255) << 24;
 				if (s.frame) {
 					for (int row = 2; row >= 0; row--) {
-						g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 0, row * ROW, W, 22);
+						g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 0, row * ROW, W, 22, a);
 					}
 				}
+				itemAlpha = a;
+				try {
+					for (int i = 0; i < slots.size(); i++) {
+						ItemStack stack = slots.get(i);
+						if (!stack.isEmpty()) {
+							g.item(stack, 3 + i % 9 * 20, 3 + i / 9 * ROW);
+						}
+					}
+				} finally {
+					itemAlpha = 1f;
+				}
+				if (!s.counts) {
+					return;
+				}
+				// Counts and durability bars like vanilla's, but faded the same.
 				for (int i = 0; i < slots.size(); i++) {
 					ItemStack stack = slots.get(i);
 					if (stack.isEmpty()) {
@@ -113,9 +156,13 @@ public class InventoryHud {
 					}
 					int x = 3 + i % 9 * 20;
 					int y = 3 + i / 9 * ROW;
-					g.item(stack, x, y);
-					if (s.counts) {
-						g.itemDecorations(mc.font, stack, x, y);
+					if (stack.isBarVisible()) {
+						g.fill(x + 2, y + 13, x + 15, y + 15, alpha);
+						g.fill(x + 2, y + 13, x + 2 + stack.getBarWidth(), y + 14, alpha | stack.getBarColor() & 0xFFFFFF);
+					}
+					if (stack.getCount() != 1) {
+						String n = String.valueOf(stack.getCount());
+						g.text(mc.font, n, x + 17 - mc.font.width(n), y + 9, alpha | 0xFFFFFF, true);
 					}
 				}
 			}

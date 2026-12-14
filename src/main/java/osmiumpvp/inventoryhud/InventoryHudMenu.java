@@ -29,6 +29,8 @@ public class InventoryHudMenu implements Consumer<BiConsumer<Supplier<String>, R
 							mc.gui.setScreen(new Hud.MoveScreen("Inventory HUD", mc.gui.screen(), s.hud, InventoryHud::spot,
 									InventoryHud::preview, s::save));
 						}),
+				new OptionsScreen.Option(() -> "Opacity: " + Math.round(s.opacity * 100) + "%", "How see-through it is (click to lower, wraps back to 100%)",
+						s::nextOpacity),
 				new OptionsScreen.Option(() -> "Hotbar frame: " + onOff(s.frame), "Slots drawn like the hotbar; off shows just the items",
 						() -> s.frame = !s.frame),
 				new OptionsScreen.Option(() -> "Item counts: " + onOff(s.counts), "Stack counts and durability bars", () -> s.counts = !s.counts),

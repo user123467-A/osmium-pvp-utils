@@ -21,6 +21,9 @@ config = "osmiumpvp.potiontimer.mixins.json"
 [[mixins]]
 config = "osmiumpvp.totems.mixins.json"
 
+[[mixins]]
+config = "osmiumpvp.inventoryhud.mixins.json"
+
 [[dependencies.${id}]]
 modId = "minecraft"
 type = "required"

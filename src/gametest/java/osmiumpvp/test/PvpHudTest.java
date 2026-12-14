@@ -179,6 +179,10 @@ public class PvpHudTest implements FabricClientGameTest {
 
 	/** The inventory HUD shows the server's inventory slots 9-35, in order. */
 	private static void inventory(ClientGameTestContext context, TestSingleplayerContext world) {
+		if (context.computeOnClient(mc -> osmiumpvp.inventoryhud.InventoryHud.enabled())) {
+			throw new AssertionError("FAILED: inventory HUD should start off");
+		}
+		context.runOnClient(mc -> osmiumpvp.inventoryhud.InventoryHud.setEnabled(true));
 		world.getServer().runCommand("item replace entity @p container.9 with minecraft:golden_apple 12");
 		world.getServer().runCommand("item replace entity @p container.17 with minecraft:ender_pearl 16");
 		world.getServer().runCommand("item replace entity @p container.35 with minecraft:cobweb 33");
@@ -199,6 +203,23 @@ public class PvpHudTest implements FabricClientGameTest {
 			throw new AssertionError("FAILED: inventory HUD " + shown + ", server " + server);
 		}
 		context.takeScreenshot("inventory-hud");
+		// 30% opacity: the items it draws are queued faded, other items (the hotbar) aren't.
+		context.runOnClient(mc -> {
+			osmiumpvp.inventoryhud.Settings.get().opacity = 0.3f;
+			osmiumpvp.inventoryhud.InventoryHud.FADED.clear();
+		});
+		context.waitTicks(3);
+		List<Float> faded = context.computeOnClient(mc -> {
+			synchronized (osmiumpvp.inventoryhud.InventoryHud.FADED) {
+				return List.copyOf(osmiumpvp.inventoryhud.InventoryHud.FADED.values()).stream().distinct().toList();
+			}
+		});
+		context.takeScreenshot("inventory-hud-30-percent");
+		System.out.println("[PvpHudTest] faded item opacities: " + faded);
+		if (!faded.equals(List.of(0.3f))) {
+			throw new AssertionError("FAILED: inventory items not faded to 30%: " + faded);
+		}
+		context.runOnClient(mc -> osmiumpvp.inventoryhud.Settings.get().opacity = 1f);
 		System.out.println("[PvpHudTest] PASS: inventory HUD shows the server's inventory");
 	}
 

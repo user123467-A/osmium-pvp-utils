@@ -2,6 +2,11 @@
 
 The newest version comes first; the upload uses the notes under the first heading.
 
+## 1.0.4
+
+- Inventory HUD is off by default.
+- Inventory HUD opacity setting (100% down to 10%), items included.
+
 ## 1.0.3
 
 - Potion and arrow counters show just the effect ("Instant Health II") instead of the full item name.
