@@ -2,6 +2,10 @@
 
 The newest version comes first; the upload uses the notes under the first heading.
 
+## 1.0.3
+
+- Potion and arrow counters show just the effect ("Instant Health II") instead of the full item name.
+
 ## 1.0.2
 
 - New Inventory HUD: your inventory slots in three rows above the hotbar, lined up with it; movable and resizable.

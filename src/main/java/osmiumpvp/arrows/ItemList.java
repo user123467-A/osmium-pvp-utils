@@ -9,7 +9,10 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.alchemy.PotionContents;
 
 /** Counts matching items in the inventory, grouped by kind, and draws them as a list or a row of icons. */
 public final class ItemList {
@@ -112,6 +115,30 @@ public final class ItemList {
 	}
 
 	private static String text(Group g, boolean names) {
-		return names ? g.count() + "  " + g.stack().getHoverName().getString() : String.valueOf(g.count());
+		return names ? g.count() + "  " + shortName(g.stack()) : String.valueOf(g.count());
+	}
+
+	/**
+	 * Just what the potion does, e.g. "Instant Health II" instead of "Splash Potion of Healing" (the icon already
+	 * shows splash / lingering / arrow). Items without effects keep their name, minus any "... of ".
+	 */
+	public static String shortName(ItemStack stack) {
+		PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
+		if (contents != null) {
+			List<String> effects = new ArrayList<>();
+			for (MobEffectInstance e : contents.getAllEffects()) {
+				String name = e.getEffect().value().getDisplayName().getString();
+				if (e.getAmplifier() > 0) {
+					name += " " + Component.translatable("enchantment.level." + (e.getAmplifier() + 1)).getString();
+				}
+				effects.add(name);
+			}
+			if (!effects.isEmpty()) {
+				return String.join(", ", effects);
+			}
+		}
+		String name = stack.getHoverName().getString();
+		int of = name.indexOf(" of ");
+		return of >= 0 && contents != null ? name.substring(of + 4) : name;
 	}
 }

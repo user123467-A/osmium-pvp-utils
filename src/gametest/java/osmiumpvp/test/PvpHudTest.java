@@ -138,6 +138,12 @@ public class PvpHudTest implements FabricClientGameTest {
 				|| !groups.contains("Potion of Swiftness=1") || !groups.contains("Potion of Healing=1") || groups.size() != 3) {
 			throw new AssertionError("FAILED: potion groups " + groups);
 		}
+		List<String> names = context.computeOnClient(mc -> ItemList.count(mc.player, st -> st.is(net.minecraft.world.item.Items.POTION)
+				|| st.is(net.minecraft.world.item.Items.SPLASH_POTION)).stream().map(g -> ItemList.shortName(g.stack())).toList());
+		System.out.println("[PvpHudTest] short potion names: " + names);
+		if (!names.equals(List.of("Instant Health II", "Instant Health II", "Speed"))) { // splash and drinkable Healing II, Swiftness
+			throw new AssertionError("FAILED: short potion names " + names);
+		}
 		context.runOnClient(mc -> osmiumpvp.potions.Settings.get().splash = false);
 		int withoutSplash = context.computeOnClient(mc -> ItemList.count(mc.player, st -> Potions.enabled() && osmiumpvp.potions.Settings.get().splash
 				&& st.is(net.minecraft.world.item.Items.SPLASH_POTION)).size());
