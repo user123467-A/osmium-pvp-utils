@@ -43,6 +43,7 @@ public class MenuTest implements FabricClientGameTest {
 			System.out.println("[MenuTest] buttons: " + labels);
 			List<String> want = List.of("Packs & Tweaks|Open", "Damage Preview|ON", "Damage Preview|Settings",
 					"Tab Info|ON", "Tab Info|Settings", "Potion Timers|ON", "Potion Timers|Settings", "Armor HUD|ON", "Armor HUD|Settings",
+					"Inventory HUD|ON", "Inventory HUD|Settings",
 					"Totem Counter|ON", "Totem Counter|Settings", "Potion Counter|ON", "Potion Counter|Settings",
 					"Arrow Counter|ON", "Arrow Counter|Settings");
 			if (!labels.equals(want)) {
@@ -64,6 +65,7 @@ public class MenuTest implements FabricClientGameTest {
 
 			expectSettings(context, "Potion Timers", osmiumpvp.potiontimer.OptionsScreen.class);
 			expectSettings(context, "Armor HUD", osmiumpvp.armorhud.OptionsScreen.class);
+			expectSettings(context, "Inventory HUD", osmiumpvp.inventoryhud.OptionsScreen.class);
 			expectSettings(context, "Totem Counter", osmiumpvp.totems.OptionsScreen.class);
 			expectSettings(context, "Potion Counter", osmiumpvp.potions.OptionsScreen.class);
 			expectSettings(context, "Arrow Counter", osmiumpvp.arrows.OptionsScreen.class);

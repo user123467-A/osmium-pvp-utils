@@ -13,6 +13,7 @@ final class Features {
 		new osmiumpvp.tabinfo.TabInfo().onInitializeClient();
 		new osmiumpvp.potiontimer.PotionTimer().onInitializeClient();
 		new osmiumpvp.armorhud.ArmorHud().onInitializeClient();
+		new osmiumpvp.inventoryhud.InventoryHud().onInitializeClient();
 		new osmiumpvp.totems.Totems().onInitializeClient();
 		new osmiumpvp.potions.Potions().onInitializeClient();
 		new osmiumpvp.arrows.Arrows().onInitializeClient();

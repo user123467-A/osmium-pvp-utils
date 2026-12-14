@@ -7,6 +7,7 @@ Client-side PvP helpers for Fabric 26.3. Type `/osmiumpvp` (or bind a key in Con
 - **Tab Info**: rank, tab score and ping above the player you look at
 - **Potion Timers**: your effects with time left, in a box you can move and resize
 - **Armor HUD**: armor durability and armor points next to the hotbar
+- **Inventory HUD**: your inventory above the hotbar
 - **Totem Counter**: how many totems each player has popped, and how many you have left
 - **Potion Counter**: how many of each potion you carry
 - **Arrow Counter**: arrows left, per kind, while holding a bow or crossbow

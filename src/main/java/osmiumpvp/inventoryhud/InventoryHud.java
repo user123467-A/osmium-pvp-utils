@@ -1,0 +1,124 @@
+package osmiumpvp.inventoryhud;
+
+import osmiumpvp.platform.Platform;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import com.mojang.blaze3d.platform.InputConstants;
+
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+
+/** Inventory HUD: your 27 inventory slots in three rows above the hotbar, lined up with it (or anywhere you move it). */
+public class InventoryHud {
+	private static final Identifier HOTBAR = Identifier.withDefaultNamespace("hud/hotbar");
+	/** Same size as the vanilla hotbar: 182 wide, 22 per row, rows share their 2-pixel edge. */
+	private static final int W = 182;
+	private static final int ROW = 20;
+	private static final int H = ROW * 3 + 2;
+
+	public void onInitializeClient() {
+		KeyMapping toggle = Platform.key(new KeyMapping("key.osmiumpvp.inventoryhud.toggle", InputConstants.Type.KEYBOARD,
+				InputConstants.UNKNOWN.getValue(), KeyCategory.get(), 1));
+		Platform.onTick(mc -> {
+			while (toggle.consumeClick()) {
+				setEnabled(!enabled());
+			}
+		});
+		Platform.hud(Identifier.fromNamespaceAndPath("osmiumpvp", "inventoryhud"), (g, delta) -> {
+			Minecraft mc = Minecraft.getInstance();
+			if (!enabled() || mc.player == null || mc.player.isSpectator() || mc.gui.hud.isHidden()
+					|| mc.gui.screen() instanceof Hud.MoveScreen) {
+				return;
+			}
+			List<ItemStack> slots = slots(mc.player);
+			if (Settings.get().hideEmpty && slots.stream().allMatch(ItemStack::isEmpty)) {
+				return;
+			}
+			Hud.draw(g, Settings.get().hud, InventoryHud::spot, content(slots));
+		});
+	}
+
+	public static boolean enabled() {
+		return Settings.get().enabled;
+	}
+
+	public static void setEnabled(boolean on) {
+		Settings.get().enabled = on;
+		Settings.get().save();
+	}
+
+	/** Inventory slots 9-35 (the three rows above the hotbar in the inventory screen), top row first. */
+	public static List<ItemStack> slots(Player player) {
+		List<ItemStack> out = new ArrayList<>();
+		for (int i = 9; i < 36; i++) {
+			out.add(player.getInventory().getItem(i));
+		}
+		return out;
+	}
+
+	/** Default spot: straight above the hotbar, above the hearts and armor bar, same left and right edges. */
+	static int[] spot(int sw, int sh, int w, int h) {
+		return new int[] {sw / 2 - w / 2, sh - 50 - h};
+	}
+
+	static Hud.Content preview() {
+		Minecraft mc = Minecraft.getInstance();
+		List<ItemStack> slots = mc.player == null ? new ArrayList<>() : slots(mc.player);
+		if (slots.stream().allMatch(ItemStack::isEmpty)) {
+			slots = new ArrayList<>();
+			for (int i = 0; i < 27; i++) {
+				slots.add(ItemStack.EMPTY);
+			}
+			slots.set(0, new ItemStack(Items.GOLDEN_APPLE, 12));
+			slots.set(4, new ItemStack(Items.ENDER_PEARL, 16));
+			slots.set(10, new ItemStack(Items.TOTEM_OF_UNDYING));
+			slots.set(18, new ItemStack(Items.ARROW, 64));
+		}
+		return content(slots);
+	}
+
+	static Hud.Content content(List<ItemStack> slots) {
+		Settings s = Settings.get();
+		Minecraft mc = Minecraft.getInstance();
+		return new Hud.Content() {
+			@Override
+			public int width() {
+				return W;
+			}
+
+			@Override
+			public int height() {
+				return H;
+			}
+
+			@Override
+			public void draw(GuiGraphicsExtractor g) {
+				if (s.frame) {
+					for (int row = 2; row >= 0; row--) {
+						g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 0, row * ROW, W, 22);
+					}
+				}
+				for (int i = 0; i < slots.size(); i++) {
+					ItemStack stack = slots.get(i);
+					if (stack.isEmpty()) {
+						continue;
+					}
+					int x = 3 + i % 9 * 20;
+					int y = 3 + i / 9 * ROW;
+					g.item(stack, x, y);
+					if (s.counts) {
+						g.itemDecorations(mc.font, stack, x, y);
+					}
+				}
+			}
+		};
+	}
+}

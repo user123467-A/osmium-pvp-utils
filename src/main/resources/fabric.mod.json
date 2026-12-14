@@ -25,6 +25,7 @@
 			"osmiumpvp.tabinfo.TabInfoMenu",
 			"osmiumpvp.potiontimer.PotionTimerMenu",
 			"osmiumpvp.armorhud.ArmorHudMenu",
+			"osmiumpvp.inventoryhud.InventoryHudMenu",
 			"osmiumpvp.totems.TotemsMenu",
 			"osmiumpvp.potions.PotionsMenu",
 			"osmiumpvp.arrows.ArrowsMenu"

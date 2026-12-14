@@ -35,6 +35,7 @@ public class PvpHudTest implements FabricClientGameTest {
 			osmiumpvp.potions.Settings.set(new osmiumpvp.potions.Settings());
 			osmiumpvp.arrows.Settings.set(new osmiumpvp.arrows.Settings());
 			osmiumpvp.totems.Settings.set(new osmiumpvp.totems.Settings());
+			osmiumpvp.inventoryhud.Settings.set(new osmiumpvp.inventoryhud.Settings());
 		});
 		TestKeys.bind(context);
 		try (TestSingleplayerContext world = context.worldBuilder().create()) {
@@ -47,6 +48,7 @@ public class PvpHudTest implements FabricClientGameTest {
 			armor(context, world);
 			potionCounter(context, world);
 			arrows(context, world);
+			inventory(context, world);
 			context.takeScreenshot("pvp-hud-all");
 			toggleKeys(context);
 			moveBox(context);
@@ -169,14 +171,39 @@ public class PvpHudTest implements FabricClientGameTest {
 		System.out.println("[PvpHudTest] PASS: arrow counter matches the inventory");
 	}
 
+	/** The inventory HUD shows the server's inventory slots 9-35, in order. */
+	private static void inventory(ClientGameTestContext context, TestSingleplayerContext world) {
+		world.getServer().runCommand("item replace entity @p container.9 with minecraft:golden_apple 12");
+		world.getServer().runCommand("item replace entity @p container.17 with minecraft:ender_pearl 16");
+		world.getServer().runCommand("item replace entity @p container.35 with minecraft:cobweb 33");
+		context.waitTicks(10);
+		List<String> server = world.getServer().computeOnServer(s -> {
+			var inv = serverPlayer(world).getInventory();
+			List<String> out = new java.util.ArrayList<>();
+			for (int i = 9; i < 36; i++) {
+				out.add(inv.getItem(i).isEmpty() ? "-" : BuiltInRegistries.ITEM.getKey(inv.getItem(i).getItem()).getPath() + "x" + inv.getItem(i).getCount());
+			}
+			return out;
+		});
+		List<String> shown = context.computeOnClient(mc -> osmiumpvp.inventoryhud.InventoryHud.slots(mc.player).stream()
+				.map(st -> st.isEmpty() ? "-" : BuiltInRegistries.ITEM.getKey(st.getItem()).getPath() + "x" + st.getCount()).toList());
+		System.out.println("[PvpHudTest] inventory HUD: " + shown);
+		if (!shown.equals(server) || !shown.get(0).equals("golden_applex12") || !shown.get(8).equals("ender_pearlx16")
+				|| !shown.get(26).equals("cobwebx33")) {
+			throw new AssertionError("FAILED: inventory HUD " + shown + ", server " + server);
+		}
+		context.takeScreenshot("inventory-hud");
+		System.out.println("[PvpHudTest] PASS: inventory HUD shows the server's inventory");
+	}
+
 	/** Each feature's toggle key flips it. */
 	private static void toggleKeys(ClientGameTestContext context) {
-		int[] keys = {InputConstants.KEY_G, InputConstants.KEY_J, InputConstants.KEY_H, InputConstants.KEY_Y, InputConstants.KEY_B};
+		int[] keys = {InputConstants.KEY_G, InputConstants.KEY_J, InputConstants.KEY_V, InputConstants.KEY_H, InputConstants.KEY_Y, InputConstants.KEY_B};
 		for (int key : keys) {
 			context.getInput().pressKey(key);
 		}
 		context.waitTicks(3);
-		List<Boolean> after = context.computeOnClient(mc -> List.of(PotionTimer.enabled(), ArmorHud.enabled(),
+		List<Boolean> after = context.computeOnClient(mc -> List.of(PotionTimer.enabled(), ArmorHud.enabled(), osmiumpvp.inventoryhud.InventoryHud.enabled(),
 				osmiumpvp.totems.Totems.enabled(), Potions.enabled(), Arrows.enabled()));
 		if (after.contains(true)) {
 			throw new AssertionError("FAILED: toggle keys left some on: " + after);
@@ -186,7 +213,7 @@ public class PvpHudTest implements FabricClientGameTest {
 			context.getInput().pressKey(key);
 		}
 		context.waitTicks(3);
-		after = context.computeOnClient(mc -> List.of(PotionTimer.enabled(), ArmorHud.enabled(),
+		after = context.computeOnClient(mc -> List.of(PotionTimer.enabled(), ArmorHud.enabled(), osmiumpvp.inventoryhud.InventoryHud.enabled(),
 				osmiumpvp.totems.Totems.enabled(), Potions.enabled(), Arrows.enabled()));
 		if (after.contains(false)) {
 			throw new AssertionError("FAILED: toggle keys didn't turn all back on: " + after);

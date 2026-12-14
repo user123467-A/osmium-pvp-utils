@@ -21,6 +21,7 @@ final class TestKeys {
 			Map.entry("key.osmiumpvp.tabinfo.screen", InputConstants.KEY_U),
 			Map.entry("key.osmiumpvp.potiontimer.toggle", InputConstants.KEY_G),
 			Map.entry("key.osmiumpvp.armorhud.toggle", InputConstants.KEY_J),
+			Map.entry("key.osmiumpvp.inventoryhud.toggle", InputConstants.KEY_V),
 			Map.entry("key.osmiumpvp.totems.toggle", InputConstants.KEY_H),
 			Map.entry("key.osmiumpvp.potions.toggle", InputConstants.KEY_Y),
 			Map.entry("key.osmiumpvp.arrows.toggle", InputConstants.KEY_B));

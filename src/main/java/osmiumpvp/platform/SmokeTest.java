@@ -56,6 +56,7 @@ public final class SmokeTest {
 		step("tab-info-settings", () -> menu("Tab Info|Settings"));
 		step("potion-timer-settings", () -> menu("Potion Timers|Settings"));
 		step("armor-hud-settings", () -> menu("Armor HUD|Settings"));
+		step("inventory-hud-settings", () -> menu("Inventory HUD|Settings"));
 		step("totem-counter-settings", () -> menu("Totem Counter|Settings"));
 		step("potion-counter-settings", () -> menu("Potion Counter|Settings"));
 		step("arrow-counter-settings", () -> menu("Arrow Counter|Settings"));
