@@ -82,6 +82,9 @@ public class DamagePreview {
 
 		Platform.command(ID, () -> openSettings = true);
 
+		Platform.hud(net.minecraft.resources.Identifier.fromNamespaceAndPath("osmiumpvp", "damagepreview_crosshair"),
+				(g, delta) -> drawCrosshair(g));
+
 		Platform.onWorldFrame(delta -> {
 			Minecraft mc = Minecraft.getInstance();
 			update(mc);
@@ -110,6 +113,50 @@ public class DamagePreview {
 	/** The numbers currently shown, or null. */
 	public static DamageCalc.Result result() {
 		return result;
+	}
+
+	/** The text under the crosshair right now: "C" when a hit now would crit, and the swing charge while charging. Empty if nothing. */
+	public static List<Line> crosshairText(LocalPlayer player) {
+		Settings st = Settings.get();
+		List<Line> out = new ArrayList<>();
+		if (!st.enabled || player == null || player.isSpectator()) {
+			return out;
+		}
+		float charge = player.getAttackStrengthScale(0.5F);
+		if (st.crosshairCrit && charge > 0.9F && DamageCalc.canCrit(player, null)) {
+			out.add(new Line("C", st.critMarkColor));
+		}
+		if (st.crosshairCharge && charge < 0.999F) {
+			out.add(new Line(Math.round(charge * 100) + "%", st.chargeColor));
+		}
+		return out;
+	}
+
+	/** Under the vanilla attack indicator, small. Only in first person, like the crosshair. */
+	private static void drawCrosshair(net.minecraft.client.gui.GuiGraphicsExtractor g) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.player == null || mc.gui.hud.isHidden() || !mc.options.getCameraType().isFirstPerson()) {
+			return;
+		}
+		List<Line> parts = crosshairText(mc.player);
+		if (parts.isEmpty()) {
+			return;
+		}
+		float scale = Settings.get().crosshairScale;
+		int gap = mc.font.width(" ");
+		int width = -gap;
+		for (Line p : parts) {
+			width += mc.font.width(p.text()) + gap;
+		}
+		g.pose().pushMatrix();
+		g.pose().translate(g.guiWidth() / 2f, g.guiHeight() / 2f + 15);
+		g.pose().scale(scale, scale);
+		int x = -width / 2;
+		for (Line p : parts) {
+			g.text(mc.font, p.text(), x, 0, p.color(), true);
+			x += mc.font.width(p.text()) + gap;
+		}
+		g.pose().popMatrix();
 	}
 
 	/** Re-picks the target and recomputes; called every frame. */
@@ -217,23 +264,23 @@ public class DamagePreview {
 	public static List<Line> lines(DamageCalc.Result r, Settings st) {
 		List<Line> lines = new ArrayList<>();
 		if (st.showHp) {
-			lines.add(new Line("HP " + fmt(r.health()), GRAY));
+			lines.add(new Line("HP " + fmt(r.health()), st.hpColor));
 		}
 		if (st.showShield && r.blocked()) {
-			lines.add(new Line("Shield up - hit blocked", RED));
+			lines.add(new Line("Shield up - hit blocked", st.shieldColor));
 		}
 		if (r.charge() < 0.999F) {
 			if (st.showNow) {
-				lines.add(new Line("Now " + fmt(r.now()) + " (" + Math.round(r.charge() * 100) + "% charged)", AQUA));
+				lines.add(new Line("Now " + fmt(r.now()) + " (" + Math.round(r.charge() * 100) + "% charged)", st.nowColor));
 			}
 		} else if (st.showCritReady && r.nowIsCrit()) {
-			lines.add(new Line("Crit ready", GREEN));
+			lines.add(new Line("Crit ready", st.critReadyColor));
 		}
 		if (st.showCrit) {
-			lines.add(new Line("Crit " + fmt(r.crit()) + hits(r, r.crit(), st), GOLD));
+			lines.add(new Line("Crit " + fmt(r.crit()) + hits(r, r.crit(), st), st.critColor));
 		}
 		if (st.showHit) {
-			lines.add(new Line("Hit " + fmt(r.normal()) + hits(r, r.normal(), st), WHITE));
+			lines.add(new Line("Hit " + fmt(r.normal()) + hits(r, r.normal(), st), st.hitColor));
 		}
 		return lines;
 	}

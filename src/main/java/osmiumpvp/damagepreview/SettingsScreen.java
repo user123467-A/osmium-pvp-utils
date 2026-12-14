@@ -43,10 +43,10 @@ public class SettingsScreen extends Screen {
 				(st, v) -> st.showHitsToKill = v);
 		toggle(left, y += ROW, "Regen worst case", "Players only: hits to kill if they heal from full saturation",
 				st -> st.showRegen, (st, v) -> st.showRegen = v);
-		toggle(left, y += ROW, "Swing charge", "Damage if you swung right now, while your swing is still charging",
-				st -> st.showNow, (st, v) -> st.showNow = v);
-		toggle(left, y += ROW, "Crit ready", "Says so when a hit right now would be a crit", st -> st.showCritReady,
-				(st, v) -> st.showCritReady = v);
+		toggle(left, y += ROW, "Swing charge", "Above their head: damage if you swung right now, while your swing is still charging"
+				+ " (the crosshair shows the charge % either way)", st -> st.showNow, (st, v) -> st.showNow = v);
+		toggle(left, y += ROW, "Crit ready", "Above their head: says so when a hit right now would be a crit"
+				+ " (the crosshair shows a C either way)", st -> st.showCritReady, (st, v) -> st.showCritReady = v);
 		toggle(left, y += ROW, "Health", "Their health plus absorption hearts", st -> st.showHp, (st, v) -> st.showHp = v);
 		toggle(left, y += ROW, "Shield warning", "Warns when they hold a shield up toward you", st -> st.showShield,
 				(st, v) -> st.showShield = v);
@@ -64,6 +64,9 @@ public class SettingsScreen extends Screen {
 		cycle(right, y += ROW, st -> "Text size: " + st.size.label, "Size of the text above their head",
 				st -> st.size = Settings.Size.values()[(st.size.ordinal() + 1) % Settings.Size.values().length]);
 
+		addRenderableWidget(Button.builder(Component.literal("Crosshair & colors..."), b -> this.minecraft.gui.setScreen(new ColorsScreen(this)))
+				.bounds(right, y += ROW, BUTTON_W, 20)
+				.tooltip(Tooltip.create(Component.literal("The charge % and crit C under your crosshair, and the text colors"))).build());
 		addRenderableWidget(Button.builder(Component.literal("Done"), b -> onClose())
 				.bounds(right, y + ROW + 6, BUTTON_W, 20).build());
 	}
@@ -102,7 +105,7 @@ public class SettingsScreen extends Screen {
 
 		// Example of what it will look like, with the current choices.
 		int x = this.width / 2 + BUTTON_W / 2 + 6;
-		int y = TOP + ROW * 5 + 32;
+		int y = TOP + ROW * 6 + 32;
 		g.centeredText(this.font, "Example (player, shield up):", x, y, GRAY);
 		List<DamagePreview.Line> lines = DamagePreview.lines(EXAMPLE, Settings.get());
 		if (lines.isEmpty()) {

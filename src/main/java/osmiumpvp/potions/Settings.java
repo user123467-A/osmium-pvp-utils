@@ -14,13 +14,15 @@ public final class Settings {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = Platform.configDir().resolve("osmiumpvp-potions.json");
 
+	/** 2 from 1.0.1 on; files from 1.0.0 have none and get the new defaults once. */
+	public int version = 2;
 	public boolean enabled = true;
 	public boolean drink = true;
 	public boolean splash = true;
 	public boolean lingering = true;
 	public boolean list = true;
 	public boolean names = true;
-	public boolean background = true;
+	public boolean background = false;
 	public Hud.Pos hud = new Hud.Pos();
 
 	private static Settings current = load();
@@ -37,8 +39,13 @@ public final class Settings {
 	private static Settings load() {
 		if (Files.exists(FILE)) {
 			try {
-				Settings s = GSON.fromJson(Files.readString(FILE), Settings.class);
+				String text = Files.readString(FILE);
+				Settings s = GSON.fromJson(text, Settings.class);
 				if (s != null) {
+					if (!text.contains("\"version\"")) {
+						s.background = false; // 1.0.0 drew a dark box by default
+						s.version = 2;
+					}
 					if (s.hud == null) {
 						s.hud = new Hud.Pos();
 					}

@@ -2,6 +2,13 @@
 
 The newest version comes first; the upload uses the notes under the first heading.
 
+## 1.0.1
+
+- HUD boxes have no dark background by default (Background option in each one's settings).
+- Armor HUD shows durability as a number by default.
+- Damage Preview: swing charge % and a crit "C" now show small under your crosshair; above their head they're off by default.
+- Damage Preview: pick a color for each line under Settings > Crosshair & colors.
+
 ## 1.0.0
 
 First release: pack mixer + tweaks, damage preview, tab info, potion timers, armor HUD, totem pop counter, potion counter and arrow counter.

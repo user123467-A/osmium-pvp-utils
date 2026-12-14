@@ -24,10 +24,12 @@ public final class Settings {
 		}
 	}
 
+	/** 2 from 1.0.1 on; files from 1.0.0 have none and get the new defaults once. */
+	public int version = 2;
 	public boolean enabled = true;
 	public boolean icons = true;
 	public boolean names = true;
-	public boolean background = true;
+	public boolean background = false;
 	public boolean hideVanilla = false;
 	public boolean blink = true;
 	public Sort sort = Sort.TIME;
@@ -47,8 +49,13 @@ public final class Settings {
 	private static Settings load() {
 		if (Files.exists(FILE)) {
 			try {
-				Settings s = GSON.fromJson(Files.readString(FILE), Settings.class);
+				String text = Files.readString(FILE);
+				Settings s = GSON.fromJson(text, Settings.class);
 				if (s != null) {
+					if (!text.contains("\"version\"")) {
+						s.background = false; // 1.0.0 drew a dark box by default
+						s.version = 2;
+					}
 					if (s.hud == null) {
 						s.hud = new Hud.Pos();
 					}

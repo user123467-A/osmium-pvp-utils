@@ -47,6 +47,16 @@ public class DamagePreviewTest implements FabricClientGameTest {
 
 			// 2. Half charge: swing at another zombie a few ticks after the last hit.
 			hit(context, world, "z1", 0.5, 0, 0.0);
+			// Just swung: the charge shows as a % under the crosshair, not above the head.
+			var under = context.computeOnClient(mc -> DamagePreview.crosshairText(mc.player).stream().map(DamagePreview.Line::text).toList());
+			var head = context.computeOnClient(mc -> DamagePreview.result() == null ? java.util.List.<String>of()
+					: DamagePreview.lines(DamagePreview.result()).stream().map(DamagePreview.Line::text).toList());
+			System.out.println("[DamagePreviewTest] after swing, crosshair: " + under + " head: " + head);
+			if (under.size() != 1 || !under.get(0).matches("\\d+%") || head.stream().anyMatch(t -> t.startsWith("Now"))) {
+				throw new AssertionError("FAILED: swing charge should be under the crosshair only: " + under + " / " + head);
+			}
+			context.takeScreenshot("damage-preview-crosshair-charge");
+			System.out.println("[DamagePreviewTest] PASS: swing charge % under the crosshair");
 			// Mid-swing the server's charge can be one tick ahead of the client's (~8% charge, ~15% damage).
 			double half = hit(context, world, "z2", 0.5, 5, 0.2);
 			if (half >= full) {
@@ -67,6 +77,12 @@ public class DamagePreviewTest implements FabricClientGameTest {
 			aim(context, world, "z0", 1.8);
 			for (int i = 0; i < 20 && !context.computeOnClient(mc -> mc.player.fallDistance > 0.2 && !mc.player.onGround()); i++) {
 				context.waitTick();
+			}
+			var critMark = context.computeOnClient(mc -> DamagePreview.crosshairText(mc.player).stream().map(DamagePreview.Line::text).toList());
+			context.takeScreenshot("damage-preview-crosshair-crit");
+			System.out.println("[DamagePreviewTest] falling, crosshair: " + critMark);
+			if (!critMark.equals(java.util.List.of("C"))) {
+				throw new AssertionError("FAILED: falling with full charge should show C under the crosshair: " + critMark);
 			}
 			double crit = hit(context, world, "z0", -1, 0, 0.02);
 			boolean wasCrit = crit > full * 1.2;
@@ -149,10 +165,38 @@ public class DamagePreviewTest implements FabricClientGameTest {
 			var hitLines = DamagePreview.lines(sample, onlyHit).stream().map(DamagePreview.Line::text).toList();
 			var allLines = DamagePreview.lines(sample, new Settings()).stream().map(DamagePreview.Line::text).toList();
 			System.out.println("[DamagePreviewTest] only hit: " + hitLines + " / all: " + allLines);
-			if (!hitLines.equals(java.util.List.of("Hit 6.4")) || allLines.size() != 5) {
+			if (!hitLines.equals(java.util.List.of("Hit 6.4")) || allLines.size() != 4) {
 				throw new AssertionError("FAILED: line toggles gave " + hitLines + " / " + allLines);
 			}
 			System.out.println("[DamagePreviewTest] PASS: line toggles hide exactly what is switched off");
+
+			// Colors from the settings.
+			Settings colored = new Settings();
+			colored.hitColor = 0xFFFF55FF;
+			colored.critColor = 0xFF5555FF;
+			var colors = DamagePreview.lines(sample, colored).stream().filter(l -> l.text().startsWith("Hit") || l.text().startsWith("Crit"))
+					.map(DamagePreview.Line::color).toList();
+			if (!colors.equals(java.util.List.of(0xFF5555FF, 0xFFFF55FF))) {
+				throw new AssertionError("FAILED: line colors " + colors);
+			}
+			context.runOnClient(mc -> mc.gui.setScreen(new osmiumpvp.damagepreview.ColorsScreen(null)));
+			context.waitTicks(3);
+			// Click the purple swatch of the Hit row with the mouse.
+			int[] sw = context.computeOnClient(mc -> {
+				int[] at = ((osmiumpvp.damagepreview.ColorsScreen) mc.gui.screen()).swatch(0, 14);
+				return new int[] {at[0] + 5, at[1] + 5, mc.getWindow().getGuiScale()};
+			});
+			context.getInput().setCursorPos(sw[0] * sw[2], sw[1] * sw[2]);
+			context.waitTicks(1);
+			context.getInput().pressMouse(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT);
+			context.waitTicks(3);
+			context.takeScreenshot("damage-preview-colors");
+			int picked = context.computeOnClient(mc -> Settings.get().hitColor);
+			if (picked != 0xFFFF55FF) {
+				throw new AssertionError("FAILED: clicking the swatch set the hit color to " + Integer.toHexString(picked));
+			}
+			context.runOnClient(mc -> mc.gui.setScreen(null));
+			System.out.println("[DamagePreviewTest] PASS: text colors come from the settings and the swatches set them");
 
 			// Settings screen.
 			context.runOnClient(mc -> mc.gui.setScreen(new SettingsScreen(null)));

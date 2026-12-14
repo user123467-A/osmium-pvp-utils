@@ -10,7 +10,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 
 
-/** What the damage preview shows and how it picks a target. Saved to config/damagepreview.json. */
+/** What the damage preview shows and how it picks a target. Saved to config/osmiumpvp-damagepreview.json. */
 public final class Settings {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = Platform.configDir().resolve("osmiumpvp.damagepreview.json");
@@ -56,12 +56,29 @@ public final class Settings {
 
 	public boolean showHit = true;
 	public boolean showCrit = true;
-	public boolean showNow = true;
-	public boolean showCritReady = true;
+	/** Swing charge and "Crit ready" above their head; off by default, since the crosshair shows both. */
+	public boolean showNow = false;
+	public boolean showCritReady = false;
 	public boolean showHitsToKill = true;
 	public boolean showRegen = true;
 	public boolean showHp = true;
 	public boolean showShield = true;
+
+	/** Small swing-charge percentage and crit "C" under the crosshair. */
+	public boolean crosshairCharge = true;
+	public boolean crosshairCrit = true;
+	public float crosshairScale = 0.75f;
+	public static final float[] CROSSHAIR_SCALES = {0.5f, 0.75f, 1f};
+
+	/** Text colors (ARGB). */
+	public int hpColor = 0xFFAAAAAA;
+	public int shieldColor = 0xFFFF5555;
+	public int nowColor = 0xFF55FFFF;
+	public int critReadyColor = 0xFF55FF55;
+	public int critColor = 0xFFFFAA00;
+	public int hitColor = 0xFFFFFFFF;
+	public int chargeColor = 0xFFFFFFFF;
+	public int critMarkColor = 0xFFFFAA00;
 
 	public Aim aim = Aim.NORMAL;
 	public Targets targets = Targets.ALL;
@@ -113,6 +130,16 @@ public final class Settings {
 
 	public Settings copy() {
 		return GSON.fromJson(GSON.toJson(this), Settings.class);
+	}
+
+	public void nextCrosshairScale() {
+		for (float s : CROSSHAIR_SCALES) {
+			if (s > crosshairScale + 0.01f) {
+				crosshairScale = s;
+				return;
+			}
+		}
+		crosshairScale = CROSSHAIR_SCALES[0];
 	}
 
 	public void nextLinger() {

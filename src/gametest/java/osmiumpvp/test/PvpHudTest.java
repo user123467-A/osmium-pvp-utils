@@ -96,13 +96,13 @@ public class PvpHudTest implements FabricClientGameTest {
 		context.waitTicks(10);
 		String serverHelmet = world.getServer().computeOnServer(s -> {
 			ItemStack h = serverPlayer(world).getItemBySlot(EquipmentSlot.HEAD);
-			return Math.round((h.getMaxDamage() - h.getDamageValue()) * 100f / h.getMaxDamage()) + "%";
+			return String.valueOf(h.getMaxDamage() - h.getDamageValue());
 		});
 		List<String> shown = context.computeOnClient(mc -> ArmorHud.items(mc.player).stream().map(ArmorHud::durability).toList());
 		String stats = context.computeOnClient(mc -> ArmorHud.stats(mc.player));
 		System.out.println("[PvpHudTest] armor: " + shown + " " + stats + " (server helmet " + serverHelmet + ")");
-		// Helmet, chestplate, (no leggings), boots (iron boots: 195 max, 15 left).
-		if (!shown.equals(List.of(serverHelmet, "100%", "", "8%"))) {
+		// Helmet, chestplate, (no leggings), boots (netherite chest 592, iron boots 195 max, 15 left).
+		if (!shown.equals(List.of(serverHelmet, "592", "", "15"))) {
 			throw new AssertionError("FAILED: armor durability shown as " + shown + ", server helmet " + serverHelmet);
 		}
 		// Diamond helmet 3 + netherite chest 8 + iron boots 2 = 13; toughness 2 + 3 = 5.

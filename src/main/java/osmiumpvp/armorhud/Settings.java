@@ -25,7 +25,7 @@ public final class Settings {
 	}
 
 	public enum Text {
-		PERCENT("Percent"), LEFT("Uses left"), LEFT_MAX("Left / max"), NONE("None");
+		LEFT("Number left"), LEFT_MAX("Left / max"), PERCENT("Percent"), NONE("None");
 
 		public final String label;
 
@@ -34,9 +34,11 @@ public final class Settings {
 		}
 	}
 
+	/** 2 from 1.0.1 on; files from 1.0.0 have none and get the new defaults once. */
+	public int version = 2;
 	public boolean enabled = true;
 	public Layout layout = Layout.ROW;
-	public Text text = Text.PERCENT;
+	public Text text = Text.LEFT;
 	public boolean stats = true;
 	public boolean held = false;
 	public boolean hideEmpty = false;
@@ -57,8 +59,14 @@ public final class Settings {
 	private static Settings load() {
 		if (Files.exists(FILE)) {
 			try {
-				Settings s = GSON.fromJson(Files.readString(FILE), Settings.class);
+				String text = Files.readString(FILE);
+				Settings s = GSON.fromJson(text, Settings.class);
 				if (s != null) {
+					if (!text.contains("\"version\"")) {
+						s.background = false; // 1.0.0 drew a dark box by default
+						s.text = Text.LEFT; // durability numbers instead of percent
+						s.version = 2;
+					}
 					if (s.hud == null) {
 						s.hud = new Hud.Pos();
 					}
@@ -66,7 +74,7 @@ public final class Settings {
 						s.layout = Layout.ROW;
 					}
 					if (s.text == null) {
-						s.text = Text.PERCENT;
+						s.text = Text.LEFT;
 					}
 					return s;
 				}
