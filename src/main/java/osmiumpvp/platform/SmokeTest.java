@@ -76,6 +76,10 @@ public final class SmokeTest {
 		step("commands", () -> open(new osmiumpvp.menu.CommandsScreen(null)));
 		step("pack-mixer", () -> open(osmiumpvp.packs.Ui.open(osmiumpvp.packs.Ui.Tab.PVP)));
 		step("tweaks", () -> open(osmiumpvp.packs.Ui.open(osmiumpvp.packs.Ui.Tab.TWEAKS)));
+		step("tweaks-particles", () -> {
+			osmiumpvp.packs.TweaksScreen.section = osmiumpvp.packs.TweaksScreen.Section.PARTICLES;
+			open(osmiumpvp.packs.Ui.open(osmiumpvp.packs.Ui.Tab.TWEAKS));
+		});
 		step("texture-editor", () -> open(osmiumpvp.packs.Ui.open(osmiumpvp.packs.Ui.Tab.CREATE)));
 		step("damage-preview-settings", () -> menu("Damage Preview|Settings"));
 		step("tab-info-settings", () -> menu("Tab Info|Settings"));
