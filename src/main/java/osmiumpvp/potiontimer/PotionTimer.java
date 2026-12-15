@@ -152,7 +152,14 @@ public class PotionTimer {
 				for (MobEffectInstance e : effects) {
 					int x = PAD;
 					if (s.icons) {
+						//? if >=1.21.6 {
 						g.blitSprite(RenderPipelines.GUI_TEXTURED, sprite(e.getEffect()), x, y, 9, 9);
+						//?} elif >=1.21.2 {
+						/*g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured,
+								Minecraft.getInstance().getMobEffectTextures().get(e.getEffect()), x, y, 9, 9);
+						*///?} else {
+						/*g.blit(x, y, 0, 9, 9, Minecraft.getInstance().getMobEffectTextures().get(e.getEffect()));
+						*///?}
 						x += iconW;
 					}
 					if (s.names) {

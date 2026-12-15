@@ -1,5 +1,5 @@
 //? if <1.21.9 {
-/*package platform;
+/*package osmiumpvp.platform;
 
 import org.lwjgl.glfw.GLFW;
 

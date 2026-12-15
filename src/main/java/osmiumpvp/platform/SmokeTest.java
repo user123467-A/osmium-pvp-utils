@@ -68,6 +68,24 @@ public final class SmokeTest {
 			command("item replace entity @p armor.chest with minecraft:diamond_chestplate");
 			command("give @p minecraft:totem_of_undying 3");
 			command("give @p minecraft:splash_potion[potion_contents={potion:\"minecraft:strong_healing\"}] 5");
+			command("item replace entity @p inventory.0 with minecraft:golden_apple 12");
+			command("item replace entity @p inventory.4 with minecraft:ender_pearl 16");
+			command("item replace entity @p inventory.10 with minecraft:bow");
+			command("item replace entity @p inventory.18 with minecraft:arrow 64");
+			osmiumpvp.potiontimer.PotionTimer.setEnabled(true);
+			osmiumpvp.armorhud.ArmorHud.setEnabled(true);
+			osmiumpvp.totems.Totems.setEnabled(true);
+			osmiumpvp.potions.Potions.setEnabled(true);
+			osmiumpvp.arrows.Arrows.setEnabled(true);
+			osmiumpvp.inventoryhud.InventoryHud.setEnabled(true);
+			osmiumpvp.inventoryhud.Settings.get().opacity = 1f;
+		});
+		// The same with the command lines cleared from chat, so the boxes behind it show.
+		step("hud-clean", SmokeTest::clearChat);
+		// Half see-through inventory HUD: items and frame should both fade.
+		step("inventory-hud-faded", () -> {
+			clearChat();
+			osmiumpvp.inventoryhud.Settings.get().opacity = 0.4f;
 		});
 		step("fire-particles", () -> {
 			open(null);
@@ -90,6 +108,8 @@ public final class SmokeTest {
 			menu.accept((label, action) -> MENU.put(label.get(), action));
 		}
 		log("menu buttons: " + MENU.keySet());
+		// Keep running (no pause menu in the screenshots) when the window isn't in front.
+		mc.options.pauseOnLostFocus = false;
 		command("time set day");
 		command("gamemode survival @a");
 		command("execute as @p at @s run tp @s ~ ~ ~ 0 0");
@@ -162,6 +182,11 @@ public final class SmokeTest {
 		*///?}
 		mc.createWorldOpenFlows().createFreshLevel(id, settings, SelectWorldScreen.TEST_OPTIONS,
 				WorldPresets::createTestWorldDimensions, new TitleScreen());
+	}
+
+	private static void clearChat() {
+		Minecraft mc = Minecraft.getInstance();
+		mc.gui.hud.getChat().clearMessages(false);
 	}
 
 	private static void step(String name, Runnable action) {

@@ -12,13 +12,15 @@ import net.minecraft.resources.Identifier;
  * same instance, since Controls groups keys by the exact category object.
  */
 final class KeyCategory {
-	static final Identifier ID = Identifier.fromNamespaceAndPath("osmiumpvp", "main");
+	// With Osmium Utils installed the keys go under its heading (same id and shared property as its copies).
+	static final Identifier ID = osmiumpvp.platform.Platform.merged()
+			? Identifier.fromNamespaceAndPath("myutils", "main") : Identifier.fromNamespaceAndPath("osmiumpvp", "main");
 
 	private KeyCategory() {
 	}
 
 	//? if >=1.21.9 {
-	private static final String SHARED = "osmiumpvp.menu.keycategory";
+	private static final String SHARED = osmiumpvp.platform.Platform.merged() ? "myutils.keycategory" : "osmiumpvp.menu.keycategory";
 
 	@SuppressWarnings("unchecked")
 	static KeyMapping.Category get() {
@@ -55,7 +57,7 @@ final class KeyCategory {
 	//?} else {
 	/*static String get() {
 		// Before 1.21.9 categories were just their translation key.
-		return "key.category.osmiumpvp.main";
+		return osmiumpvp.platform.Platform.merged() ? "key.category.myutils.main" : "key.category.osmiumpvp.main";
 	}
 	*///?}
 }

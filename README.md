@@ -1,6 +1,6 @@
 # Osmium PvP Utils
 
-Client-side PvP helpers for Fabric 26.3. Type `/osmiumpvp` (or bind a key in Controls) for the menu, where every feature has an ON/OFF switch and its own settings.
+Client-side PvP helpers for Fabric (with Fabric API) and NeoForge, Minecraft 1.21 to 26.4. Type `/osmiumpvp` (or bind a key in Controls) for the menu, where every feature has an ON/OFF switch and its own settings.
 
 - **Packs & Tweaks**: pick textures from your resource packs, visual tweaks, a pixel editor (`/packmixer`, `/tweaks`)
 - **Damage Preview**: hit / crit damage and hits to kill above the player you aim at

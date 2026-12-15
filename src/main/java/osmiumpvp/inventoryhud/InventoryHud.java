@@ -18,7 +18,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.util.ARGB;
 
 /** Inventory HUD: your 27 inventory slots in three rows above the hotbar, lined up with it (or anywhere you move it). */
 public class InventoryHud {
@@ -47,7 +46,7 @@ public class InventoryHud {
 			return color;
 		}
 		int v = Math.round(a * 255);
-		return ARGB.color(v, v, v, v);
+		return v << 24 | v << 16 | v << 8 | v;
 	}
 
 	public void onInitializeClient() {
@@ -131,10 +130,19 @@ public class InventoryHud {
 				int alpha = Math.round(a * 255) << 24;
 				if (s.frame) {
 					for (int row = 2; row >= 0; row--) {
+						//? if >=1.21.6 {
 						g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 0, row * ROW, W, 22, a);
+						//?} else {
+						/*fadeOld(g, a);
+						g.blitSprite(RenderPipelines.GUI_TEXTURED, HOTBAR, 0, row * ROW, W, 22);
+						fadeOld(g, 1f);
+						*///?}
 					}
 				}
 				itemAlpha = a;
+				//? if <1.21.6 {
+				/*fadeOld(g, a);
+				*///?}
 				try {
 					for (int i = 0; i < slots.size(); i++) {
 						ItemStack stack = slots.get(i);
@@ -144,11 +152,20 @@ public class InventoryHud {
 					}
 				} finally {
 					itemAlpha = 1f;
+					//? if <1.21.6 {
+					/*fadeOld(g, 1f);
+					*///?}
 				}
 				if (!s.counts) {
 					return;
 				}
 				// Counts and durability bars like vanilla's, but faded the same.
+				//? if <1.21.6 {
+				/*// Items used to be drawn in depth; lift these above them.
+				var pose = g.pose();
+				pose.pushPose();
+				pose.translate(0, 0, 200);
+				*///?}
 				for (int i = 0; i < slots.size(); i++) {
 					ItemStack stack = slots.get(i);
 					if (stack.isEmpty()) {
@@ -165,7 +182,24 @@ public class InventoryHud {
 						g.text(mc.font, n, x + 17 - mc.font.width(n), y + 9, alpha | 0xFFFFFF, true);
 					}
 				}
+				//? if <1.21.6 {
+				/*pose.popPose();
+				*///?}
 			}
 		};
 	}
+
+	// Before 1.21.6 the GUI drew items right away, so the shader color fades them (and the frame) instead of the mixins.
+	//? if <1.21.5 {
+	/*private static void fadeOld(GuiGraphicsExtractor g, float a) {
+		g.flush();
+		com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f, 1f, 1f, a);
+		com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+	}
+	*///?} elif <1.21.6 {
+	/*private static void fadeOld(GuiGraphicsExtractor g, float a) {
+		g.flush();
+		com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1f, 1f, 1f, a);
+	}
+	*///?}
 }

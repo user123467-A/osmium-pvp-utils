@@ -1,5 +1,7 @@
 package osmiumpvp.inventoryhud.mixin;
 
+//? if >=1.21.6 {
+
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -17,3 +19,4 @@ public class GuiItemRenderStateMixin {
 		InventoryHud.itemQueued(this);
 	}
 }
+//?}

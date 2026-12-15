@@ -81,6 +81,9 @@ public class MenuTest implements FabricClientGameTest {
 			System.out.println("[MenuTest] PASS: Settings / Open buttons open the feature screens");
 			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(5);
+			// Leaving the pack screen may reload resource packs; wait until that's done, or M goes nowhere.
+			context.waitFor(mc -> mc.gui.overlay() == null);
+			context.waitTicks(5);
 			checkCommands(context);
 			checkControls(context);
 		}

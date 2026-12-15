@@ -8,9 +8,12 @@ final class Features {
 	static void init() {
 		Platform.setup();
 		new osmiumpvp.menu.MyUtils().onInitializeClient();
-		new osmiumpvp.packs.Packs().onInitializeClient();
-		new osmiumpvp.damagepreview.DamagePreview().onInitializeClient();
-		new osmiumpvp.tabinfo.TabInfo().onInitializeClient();
+		// With Osmium Utils installed it runs these (it has the same ones), so they don't exist twice.
+		if (!Platform.merged()) {
+			new osmiumpvp.packs.Packs().onInitializeClient();
+			new osmiumpvp.damagepreview.DamagePreview().onInitializeClient();
+			new osmiumpvp.tabinfo.TabInfo().onInitializeClient();
+		}
 		new osmiumpvp.potiontimer.PotionTimer().onInitializeClient();
 		new osmiumpvp.armorhud.ArmorHud().onInitializeClient();
 		new osmiumpvp.inventoryhud.InventoryHud().onInitializeClient();

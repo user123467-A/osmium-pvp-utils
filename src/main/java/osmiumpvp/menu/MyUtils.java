@@ -20,6 +20,23 @@ public class MyUtils {
 	private static boolean openMenu;
 
 	public void onInitializeClient() {
+		if (Platform.merged()) {
+			// Osmium Utils is installed: its menu (key or /osmium) has this mod's buttons too, so there is
+			// no second menu key, and /osmiumpvp opens that menu.
+			Platform.onTick(mc -> {
+				if (openMenu && mc.player != null && mc.gui.screen() == null) {
+					openMenu = false;
+					try {
+						mc.gui.setScreen((net.minecraft.client.gui.screens.Screen) Class.forName("myutils.MenuScreen")
+								.getDeclaredConstructor().newInstance());
+					} catch (ReflectiveOperationException | LinkageError e) {
+						mc.gui.setScreen(new MenuScreen());
+					}
+				}
+			});
+			Platform.command(ID, () -> openMenu = true);
+			return;
+		}
 		KeyMapping.Category category = KeyCategory.get();
 		KeyMapping menuKey = Platform.key(
 				new KeyMapping("key.osmiumpvp.menu.open", InputConstants.Type.KEYBOARD, InputConstants.UNKNOWN.getValue(), category, 0));

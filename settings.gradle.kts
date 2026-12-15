@@ -20,8 +20,28 @@ stonecutter {
         // One node per version group and loader: "<group>-<loader>", built against the Minecraft version given.
         fun node(group: String, loader: String, version: String = group) =
             version("$group-$loader", version).buildscript("build.$loader.gradle.kts")
-        // Fabric 26.3 only for now; the other versions and NeoForge come later (copy the node lines from osmium-utils).
+        node("1.21.1", "fabric")
+        node("1.21.1", "neoforge")
+        node("1.21.3", "fabric")
+        node("1.21.3", "neoforge")
+        node("1.21.4", "fabric")
+        node("1.21.4", "neoforge")
+        node("1.21.5", "fabric")
+        node("1.21.5", "neoforge")
+        node("1.21.8", "fabric")
+        node("1.21.8", "neoforge")
+        node("1.21.10", "fabric")
+        node("1.21.10", "neoforge")
+        node("1.21.11", "fabric")
+        node("1.21.11", "neoforge")
+        node("26.1", "fabric")
+        node("26.1", "neoforge", "26.1.2")
+        node("26.2", "fabric")
+        node("26.2", "neoforge")
         node("26.3", "fabric")
+        node("26.3", "neoforge")
+        node("26.4", "fabric")
+        node("26.4", "neoforge")
         vcsVersion = "26.3-fabric"
     }
 }

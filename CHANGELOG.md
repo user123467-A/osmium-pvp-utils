@@ -2,6 +2,16 @@
 
 The newest version comes first; the upload uses the notes under the first heading.
 
+## 1.1.0
+
+- Now for Fabric and NeoForge on Minecraft 1.21.1 to 26.4 (was Fabric 26.3 only).
+- Works together with Osmium Utils on NeoForge too.
+
+## 1.0.5
+
+- Works together with Osmium Utils: with both installed, its features join the Osmium Utils menu and key heading, and Packs & Tweaks, Damage Preview and Tab Info aren't doubled.
+- Fixed: the game crashed on startup with Osmium Utils installed.
+
 ## 1.0.4
 
 - Inventory HUD is off by default.

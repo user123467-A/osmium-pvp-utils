@@ -16,8 +16,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if >=1.21.11 {
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.TextGizmo;
+//?}
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
@@ -215,7 +217,9 @@ public class Totems {
 		if (!enabled() || !Settings.get().aboveHead || mc.player == null || mc.level == null || POPS.isEmpty()) {
 			return;
 		}
+		//? if >=1.21.11 {
 		try (var collection = mc.levelRenderer.collectPerFrameRenderThreadGizmos()) {
+		//?}
 			for (Player player : mc.level.players()) {
 				int count = pops(player.getUUID());
 				if (count == 0 || player == mc.player || player.isInvisible()) {
@@ -231,9 +235,15 @@ public class Totems {
 				double y = player.getBbHeight() + (player.shouldShowName() ? 0.5 : 0.25) * scale / TEXT_SCALE;
 				y += OtherOverlays.rowsAbove(player) * rowHeight;
 				String text = "Popped " + count + (count == 1 ? " totem" : " totems");
+				//? if >=1.21.11 {
 				Gizmos.billboardText(text, pos.add(0, y, 0), TextGizmo.Style.forColorAndCentered(0xFFFFAA00).withScale(scale))
 						.setAlwaysOnTop();
+				//?} else {
+				/*Platform.worldText(text, pos.add(0, y, 0), 0xFFFFAA00, scale);
+				*///?}
 			}
+		//? if >=1.21.11 {
 		}
+		//?}
 	}
 }

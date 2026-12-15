@@ -280,6 +280,19 @@ public final class Platform {
 	}
 
 	/**
+	 * True when Osmium Utils is installed too. The two then act as one mod: Osmium Utils runs the features both
+	 * have (Packs & Tweaks, Damage Preview, Tab Info) and the main menu; this mod adds its own features' buttons
+	 * to that menu ("myutils_menu" entrypoint) and its keys to the Osmium Utils heading in Controls.
+	 */
+	public static boolean merged() {
+		//? if fabric {
+		return FabricLoader.getInstance().isModLoaded("osmiumutils");
+		//?} else {
+		/*return net.neoforged.fml.ModList.get().isLoaded("osmiumutils");
+		*///?}
+	}
+
+	/**
 	 * The classes other features hand to the main menu ("osmiumpvp_menu", "osmiumpvp_commands"). On Fabric
 	 * these come from fabric.mod.json entrypoints of any mod; on NeoForge from {@link #ENTRYPOINTS}.
 	 */
@@ -303,7 +316,9 @@ public final class Platform {
 	/** NeoForge stand-in for the fabric.mod.json menu entrypoints: keep in step with fabric.mod.json. */
 	static final Map<String, List<String>> ENTRYPOINTS = Map.of(
 			"osmiumpvp_menu", List.of("osmiumpvp.packs.PacksMenu", "osmiumpvp.damagepreview.DamagePreviewMenu", "osmiumpvp.tabinfo.TabInfoMenu", "osmiumpvp.potiontimer.PotionTimerMenu", "osmiumpvp.armorhud.ArmorHudMenu", "osmiumpvp.inventoryhud.InventoryHudMenu", "osmiumpvp.totems.TotemsMenu", "osmiumpvp.potions.PotionsMenu", "osmiumpvp.arrows.ArrowsMenu"),
-			"osmiumpvp_commands", List.of("osmiumpvp.packs.PacksMenu$Commands", "osmiumpvp.damagepreview.DamagePreviewMenu$Commands"));
+			"osmiumpvp_commands", List.of("osmiumpvp.packs.PacksMenu$Commands", "osmiumpvp.damagepreview.DamagePreviewMenu$Commands"),
+			// With Osmium Utils installed, menu/mixin/OsmiumUtilsEntrypointsMixin adds these to its menu.
+			"myutils_menu", List.of("osmiumpvp.potiontimer.PotionTimerMenu", "osmiumpvp.armorhud.ArmorHudMenu", "osmiumpvp.inventoryhud.InventoryHudMenu", "osmiumpvp.totems.TotemsMenu", "osmiumpvp.potions.PotionsMenu", "osmiumpvp.arrows.ArrowsMenu"));
 
 	//? if neoforge {
 	/*private static final List<KeyMapping> KEYS = new ArrayList<>();

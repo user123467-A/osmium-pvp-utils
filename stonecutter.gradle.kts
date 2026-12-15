@@ -31,6 +31,10 @@ stonecutter parameters {
         swap(v264, "button.visible &&", "button.isVisible() &&")
         swap(v264, "component.visit((style, whole)", "component.visitUnbounded((style, whole)")
 
+        // 26.4: GUI sprites take a GuiPipeline.
+        swap(v264, "import net.minecraft.client.renderer.RenderPipelines;", "import net.minecraft.client.gui.GuiPipeline;")
+        swap(v264, "RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
+
         // Before 26.3.
         val pre263 = current.parsed < "26.3"
         swap(pre263, "InputConstants.Type.KEYBOARD", "InputConstants.Type.KEYSYM")
@@ -56,6 +60,7 @@ stonecutter parameters {
         swap(pre262, ".gui.setScreen(", ".setScreen(")
         swap(pre262, "gui.overlay()", "getOverlay()")
         swap(pre262, "mc.gui.hud.isHidden()", "mc.options.hideGui")
+        swap(pre262, "mc.gui.hud.getChat()", "mc.gui.getChat()")
         // The HUD class was Gui.
         swap(pre262, "import net.minecraft.client.gui.Hud;", "import net.minecraft.client.gui.Gui;")
         swap(pre262, "@Mixin(Hud.class)", "@Mixin(Gui.class)")
@@ -88,6 +93,13 @@ stonecutter parameters {
         swap(pre261, "\"handleContainerInput\"", "\"handleInventoryMouseClick\"")
         swap(pre261, "ContainerInput", "ClickType")
 
+        // PvP HUDs: items were drawn with renderItem, effect icons in renderEffects, and the item draw record lived elsewhere.
+        swapRegex(pre261, "\\b(g|graphics)\\.item\\(", "\$1.renderItem(")
+        swap(pre261, ".addClientSystemMessage(", ".addMessage(")
+        swapRegex(pre261, "\\b(g|graphics)\\.itemDecorations\\(", "\$1.renderItemDecorations(")
+        swap(pre261, "\"extractEffects\"", "\"renderEffects\"")
+        swap(pre261, "net.minecraft.client.renderer.state.gui.GuiItemRenderState", "net.minecraft.client.gui.render.state.GuiItemRenderState")
+
         // Before 1.21.11: Identifier was ResourceLocation; predicates were in "critereon".
         val pre1211 = current.parsed < "1.21.11"
         swapRegex(pre1211, "\\bIdentifier\\b", "ResourceLocation")
@@ -95,14 +107,16 @@ stonecutter parameters {
         swap(pre1211 && current.parsed >= "1.21.2", "weapon.getDamageSource(player)", "java.util.Objects.requireNonNullElseGet(" +
             "weapon.getItem().getDamageSource(player), () -> player.damageSources().playerAttack(player))")
         swap(pre1211, "mc.debugEntries.isOverlayVisible()", "mc.getDebugOverlay().showDebugScreen()")
+        swap(pre1211, "ResourceKey::identifier", "ResourceKey::location")
         // Keys had no sort order inside their category.
         swapRegex(pre1211, ", category, \\d\\)\\);", ", category));")
+        swapRegex(pre1211, ", KeyCategory\\.get\\(\\), \\d\\)\\);", ", KeyCategory.get()));")
 
         // Before 1.21.9: no input event objects (platform.MouseButtonEvent / KeyEvent stand in), and
         // key categories were plain translation keys.
         val pre1219 = current.parsed < "1.21.9"
-        swap(pre1219, "import net.minecraft.client.input.MouseButtonEvent;", "import platform.MouseButtonEvent;")
-        swap(pre1219, "import net.minecraft.client.input.KeyEvent;", "import platform.KeyEvent;")
+        swap(pre1219, "import net.minecraft.client.input.MouseButtonEvent;", "import osmiumpvp.platform.MouseButtonEvent;")
+        swap(pre1219, "import net.minecraft.client.input.KeyEvent;", "import osmiumpvp.platform.KeyEvent;")
         swap(pre1219, "public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {",
             "public boolean mouseClicked(double mouseX0, double mouseY0, int button0) { " +
             "MouseButtonEvent event = new MouseButtonEvent(mouseX0, mouseY0, button0); boolean doubleClick = false;")
@@ -128,11 +142,24 @@ stonecutter parameters {
         // Before 1.21.6.
         val pre1216 = current.parsed < "1.21.6"
         swap(pre1216, "SharedConstants.getCurrentVersion().packVersion(", "SharedConstants.getCurrentVersion().getPackVersion(")
+        // The GUI pose was a 3D PoseStack, and sprites took a render type (1.21.2+) instead of a pipeline.
+        swapRegex(pre1216, "\\bg\\.pose\\(\\)\\.pushMatrix\\(\\)", "g.pose().pushPose()")
+        swapRegex(pre1216, "\\bg\\.pose\\(\\)\\.popMatrix\\(\\)", "g.pose().popPose()")
+        swapRegex(pre1216, "\\bg\\.pose\\(\\)\\.translate\\(([^;]*)\\);", "g.pose().translate(\$1, 0);")
+        swapRegex(pre1216, "\\bg\\.pose\\(\\)\\.scale\\(([^;]*)\\);", "g.pose().scale(\$1, 1);")
+        swap(pre1216, "import net.minecraft.client.renderer.RenderPipelines;", "")
+        swap(pre1216 && current.parsed >= "1.21.2", "blitSprite(RenderPipelines.GUI_TEXTURED, ", "blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, ")
+        swap(current.parsed < "1.21.2", "blitSprite(RenderPipelines.GUI_TEXTURED, ", "blitSprite(")
+        swap(pre1216, "g.setTooltipForNextFrame(", "g.renderTooltip(")
 
         // Before 1.21.5.
         val pre1215 = current.parsed < "1.21.5"
         swap(pre1215, "MobEffects.RESISTANCE", "MobEffects.DAMAGE_RESISTANCE")
+        swap(pre1215, "MobEffects.STRENGTH", "MobEffects.DAMAGE_BOOST")
+        swap(pre1215, "MobEffects.SPEED", "MobEffects.MOVEMENT_SPEED")
+        swap(pre1215, "MobEffects.SLOWNESS", "MobEffects.MOVEMENT_SLOWDOWN")
         swap(pre1215, "getInventory().getSelectedItem()", "getInventory().getSelected()")
+        swap(pre1215, "getInventory().getNonEquipmentItems()", "getInventory().items")
 
         // Before 1.21.2 (1.21 and 1.21.1).
         val pre1212 = current.parsed < "1.21.2"

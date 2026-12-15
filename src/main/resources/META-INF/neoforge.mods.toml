@@ -24,6 +24,10 @@ config = "osmiumpvp.totems.mixins.json"
 [[mixins]]
 config = "osmiumpvp.inventoryhud.mixins.json"
 
+# Adds this mod's features to the Osmium Utils menu when both are installed (NeoForge only).
+[[mixins]]
+config = "osmiumpvp.menu.mixins.json"
+
 [[dependencies.${id}]]
 modId = "minecraft"
 type = "required"
