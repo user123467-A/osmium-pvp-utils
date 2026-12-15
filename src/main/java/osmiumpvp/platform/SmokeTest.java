@@ -48,6 +48,31 @@ public final class SmokeTest {
 		step("world", () -> {
 		});
 		step("menu", () -> open(new osmiumpvp.menu.MenuScreen()));
+		if (Platform.merged()) {
+			// Run with the Osmium Utils jar in run/mods: its menu must have this mod's buttons, each one once.
+			step("merged-menu", () -> {
+				try {
+					Class<?> type = Class.forName("myutils.MenuScreen");
+					var screen = (net.minecraft.client.gui.screens.Screen) type.getDeclaredConstructor().newInstance();
+					open(screen);
+					var labels = (java.util.List<?>) type.getMethod("labels").invoke(screen);
+					System.out.println("[OsmiumSmoke] merged menu: " + labels);
+					for (String button : MENU.keySet()) {
+						// Every feature of this mod must be there, whatever version of Osmium Utils this is.
+						String section = button.substring(0, button.indexOf('|') + 1);
+						if (labels.stream().noneMatch(l -> l.toString().startsWith(section))) {
+							throw new IllegalStateException("merged menu has no " + section + " " + labels);
+						}
+					}
+					if (!labels.contains("Armor HUD|Settings") || !labels.contains("Crosshair Charge|Settings") || !labels.contains("Totem Counter|Settings")
+							|| new java.util.HashSet<Object>(labels).size() != labels.size()) {
+						throw new IllegalStateException("merged menu is wrong: " + labels);
+					}
+				} catch (ReflectiveOperationException e) {
+					throw new IllegalStateException(e);
+				}
+			});
+		}
 		step("commands", () -> open(new osmiumpvp.menu.CommandsScreen(null)));
 		step("pack-mixer", () -> open(osmiumpvp.packs.Ui.open(osmiumpvp.packs.Ui.Tab.PVP)));
 		step("tweaks", () -> open(osmiumpvp.packs.Ui.open(osmiumpvp.packs.Ui.Tab.TWEAKS)));
@@ -60,6 +85,56 @@ public final class SmokeTest {
 		step("totem-counter-settings", () -> menu("Totem Counter|Settings"));
 		step("potion-counter-settings", () -> menu("Potion Counter|Settings"));
 		step("arrow-counter-settings", () -> menu("Arrow Counter|Settings"));
+		step("held-durability-settings", () -> menu("Held Durability|Settings"));
+		step("hitboxes-settings", () -> menu("Hitboxes|Settings"));
+		step("block-highlight-settings", () -> menu("Block Highlight|Settings"));
+		step("pick-blocks", () -> open(new osmiumpvp.blockhighlight.PickScreen(null)));
+		step("fps-ping-settings", () -> menu("FPS & Ping|Settings"));
+		// A husk in reach (red box), one too far (white), one behind a wall (hidden); outlined blocks, one of them behind the wall.
+		step("world-lines-setup", () -> {
+			open(null);
+			osmiumpvp.hitboxes.Hitboxes.setEnabled(true);
+			osmiumpvp.fpsping.FpsPing.setEnabled(true);
+			osmiumpvp.blockhighlight.Settings.get().blocks.put("minecraft:obsidian", 0xFF00FFFF);
+			osmiumpvp.blockhighlight.Settings.get().blocks.put("minecraft:chest", 0xFFFF00FF);
+			osmiumpvp.blockhighlight.BlockHighlight.blocksChanged();
+			command("execute at @p run fill ~-9 180 ~-9 ~9 180 ~9 minecraft:stone");
+			command("execute at @p run fill ~-9 181 ~-9 ~9 186 ~9 minecraft:air");
+			command("execute as @p at @s align xz run tp @s ~0.5 181 ~0.5 0 10");
+			command("execute at @p run summon husk ~ 181 ~2.5 {NoAI:1b,Silent:1b}");
+			command("execute at @p run summon husk ~2.5 181 ~6 {NoAI:1b,Silent:1b}");
+			command("execute at @p run fill ~-4 181 ~4 ~-2 183 ~4 minecraft:stone");
+			command("execute at @p run summon husk ~-3 181 ~6 {NoAI:1b,Silent:1b}");
+			command("execute at @p run setblock ~-4 181 ~6 minecraft:obsidian");
+			command("execute at @p run setblock ~4 181 ~5 minecraft:obsidian");
+			command("execute at @p run setblock ~4 182 ~5 minecraft:chest");
+		});
+		step("hitbox-colors", () -> open(new osmiumpvp.hitboxes.ColorScreen("Hitbox colors", null, List.of(
+				new osmiumpvp.hitboxes.ColorScreen.Entry("Normal", () -> osmiumpvp.hitboxes.Settings.get().color,
+						c -> osmiumpvp.hitboxes.Settings.get().color = c, osmiumpvp.hitboxes.Hitboxes.WHITE)), () -> {
+				})));
+		step("world-lines", () -> {
+			open(null);
+			osmiumpvp.blockhighlight.Settings.get().range = osmiumpvp.blockhighlight.Settings.INFINITE;
+			clearChat();
+			if (osmiumpvp.blockhighlight.BlockHighlight.marks().size() != 3) {
+				throw new IllegalStateException("highlighted " + osmiumpvp.blockhighlight.BlockHighlight.marks());
+			}
+			int red = 0;
+			int white = 0;
+			for (var e : Minecraft.getInstance().level.entitiesForRendering()) {
+				if (e.getY() > 180 && osmiumpvp.hitboxes.Hitboxes.shows(Minecraft.getInstance(), e)) {
+					if (osmiumpvp.hitboxes.Hitboxes.canHit(Minecraft.getInstance(), e)) {
+						red++;
+					} else {
+						white++;
+					}
+				}
+			}
+			if (red != 1 || white != 2) {
+				throw new IllegalStateException("hitboxes: " + red + " red, " + white + " white");
+			}
+		});
 		step("hud", () -> {
 			open(null);
 			command("effect give @p minecraft:strength 95 1");

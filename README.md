@@ -11,5 +11,9 @@ Client-side PvP helpers for Fabric (with Fabric API) and NeoForge, Minecraft 1.2
 - **Totem Counter**: how many totems each player has popped, and how many you have left
 - **Potion Counter**: how many of each potion you carry
 - **Arrow Counter**: arrows left, per kind, while holding a bow or crossbow
+- **Held Durability**: durability left on your main hand and offhand items, as numbers
+- **Hitboxes**: boxes that change color while you can hit what's inside, in any colors
+- **Block Highlight**: a bright outline in your color around the blocks you pick (not through walls)
+- **FPS & Ping**: your frame rate and ping
 
 Every HUD box can be moved and resized from its settings (Move & resize).

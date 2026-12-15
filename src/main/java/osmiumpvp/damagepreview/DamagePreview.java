@@ -82,14 +82,19 @@ public class DamagePreview {
 
 		Platform.command(ID, () -> openSettings = true);
 
-		Platform.hud(net.minecraft.resources.Identifier.fromNamespaceAndPath("osmiumpvp", "damagepreview_crosshair"),
-				(g, delta) -> drawCrosshair(g));
+		initCrosshair();
 
 		Platform.onWorldFrame(delta -> {
 			Minecraft mc = Minecraft.getInstance();
 			update(mc);
 			draw(mc, delta.getGameTimeDeltaPartialTick(false));
 		});
+	}
+
+	/** Only the text under the crosshair: all that runs when Osmium Utils is installed, since its own preview doesn't have it. */
+	public static void initCrosshair() {
+		Platform.hud(net.minecraft.resources.Identifier.fromNamespaceAndPath("osmiumpvp", "damagepreview_crosshair"),
+				(g, delta) -> drawCrosshair(g));
 	}
 
 	public static boolean enabled() {

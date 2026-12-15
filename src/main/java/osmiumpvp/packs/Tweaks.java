@@ -135,7 +135,7 @@ public final class Tweaks {
 
 	/** True if this mod applies the tweaks. Reloads the file when it takes over from the other mod. */
 	public static boolean active() {
-		if (Platform.merged()) {
+		if (!Platform.runsHere("statshud.Tweaks")) {
 			return false; // Osmium Utils runs the tweaks
 		}
 		Object owner = System.getProperties().putIfAbsent(OWNER, ME);

@@ -43,9 +43,11 @@ public class MenuTest implements FabricClientGameTest {
 			System.out.println("[MenuTest] buttons: " + labels);
 			List<String> want = List.of("Packs & Tweaks|Open", "Damage Preview|ON", "Damage Preview|Settings",
 					"Tab Info|ON", "Tab Info|Settings", "Potion Timers|ON", "Potion Timers|Settings", "Armor HUD|ON", "Armor HUD|Settings",
-					"Inventory HUD|ON", "Inventory HUD|Settings",
+					"Inventory HUD|OFF", "Inventory HUD|Settings",
 					"Totem Counter|ON", "Totem Counter|Settings", "Potion Counter|ON", "Potion Counter|Settings",
-					"Arrow Counter|ON", "Arrow Counter|Settings");
+					"Arrow Counter|ON", "Arrow Counter|Settings",
+					"Held Durability|ON", "Held Durability|Settings", "Hitboxes|OFF", "Hitboxes|Settings",
+					"Block Highlight|ON", "Block Highlight|Settings", "FPS & Ping|OFF", "FPS & Ping|Settings");
 			if (!labels.equals(want)) {
 				throw new AssertionError("FAILED: menu buttons are " + labels + ", wanted " + want);
 			}
@@ -69,6 +71,10 @@ public class MenuTest implements FabricClientGameTest {
 			expectSettings(context, "Totem Counter", osmiumpvp.totems.OptionsScreen.class);
 			expectSettings(context, "Potion Counter", osmiumpvp.potions.OptionsScreen.class);
 			expectSettings(context, "Arrow Counter", osmiumpvp.arrows.OptionsScreen.class);
+			expectSettings(context, "Held Durability", osmiumpvp.helddurability.OptionsScreen.class);
+			expectSettings(context, "Hitboxes", osmiumpvp.hitboxes.OptionsScreen.class);
+			expectSettings(context, "Block Highlight", osmiumpvp.blockhighlight.OptionsScreen.class);
+			expectSettings(context, "FPS & Ping", osmiumpvp.fpsping.OptionsScreen.class);
 			expectSettings(context, "Damage Preview", SettingsScreen.class);
 			click(context, "Tab Info", "Settings");
 			check(context, TabInfoScreen.class);
@@ -275,6 +281,14 @@ public class MenuTest implements FabricClientGameTest {
 	}
 
 	private static void click(ClientGameTestContext context, String section, String label) {
+		// The menu scrolls when it doesn't fit: bring the button into view first.
+		for (int i = 0; i < 40 && !context.computeOnClient(mc -> {
+			Button b = ((MenuScreen) mc.gui.screen()).button(section, label);
+			return b == null || b.visible;
+		}); i++) {
+			context.getInput().scroll(i < 10 ? 2 : -1);
+			context.waitTicks(1);
+		}
 		int[] at = context.computeOnClient(mc -> {
 			Button b = ((MenuScreen) mc.gui.screen()).button(section, label);
 			if (b == null) {

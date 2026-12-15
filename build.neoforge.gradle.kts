@@ -94,7 +94,7 @@ tasks {
 // Add -Pmodrinth.dryRun to check what would be sent without uploading anything.
 modrinth {
     token = providers.environmentVariable("MODRINTH_TOKEN").orElse(providers.gradleProperty("modrinth.dryRun").map { "dry-run" })
-    projectId = providers.gradleProperty("modrinth.project").orElse(providers.environmentVariable("OSMIUMPVP_MODRINTH_PROJECT"))
+    projectId = providers.gradleProperty("modrinth.project").orElse("LzyNleAT")
     versionNumber = "${sc.properties["mod.version"]}+${sc.current.version}-neoforge"
     versionName = "Osmium PvP Utils ${sc.properties["mod.version"]} (NeoForge ${sc.current.version})"
     versionType = if (sc.properties["deps.neo_loader"].contains("beta")) "beta" else "release"

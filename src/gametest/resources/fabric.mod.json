@@ -12,7 +12,9 @@
 			"osmiumpvp.test.TabInfoTest",
 			"osmiumpvp.test.PvpHudTest",
 			"osmiumpvp.test.TotemTest",
-			"osmiumpvp.test.MenuTest"
+			"osmiumpvp.test.PvpToolsTest",
+			"osmiumpvp.test.MenuTest",
+			"osmiumpvp.test.ExtrasMergeTest"
 		],
 		"client": [
 			"osmiumpvp.test.TestCommands"

@@ -3,7 +3,7 @@
 	"id": "${id}",
 	"version": "${version}",
 	"name": "${name}",
-	"description": "PvP helpers: pack mixer and tweaks, damage preview, tab info, potion timers, armor HUD, totem pop counter, potion and arrow counters. Type /osmiumpvp for the menu. Client-side only.",
+	"description": "PvP helpers: pack mixer and tweaks, damage preview, tab info, potion timers, armor HUD, totem pop counter, potion and arrow counters, held item durability, hitboxes, block highlight, FPS and ping. Type /osmiumpvp for the menu. Client-side only.",
 	"authors": [
 		"Not_osmium"
 	],
@@ -28,15 +28,24 @@
 			"osmiumpvp.inventoryhud.InventoryHudMenu",
 			"osmiumpvp.totems.TotemsMenu",
 			"osmiumpvp.potions.PotionsMenu",
-			"osmiumpvp.arrows.ArrowsMenu"
+			"osmiumpvp.arrows.ArrowsMenu",
+			"osmiumpvp.helddurability.HeldDurabilityMenu",
+			"osmiumpvp.hitboxes.HitboxesMenu",
+			"osmiumpvp.blockhighlight.BlockHighlightMenu",
+			"osmiumpvp.fpsping.FpsPingMenu"
 		],
 		"myutils_menu": [
+			"osmiumpvp.damagepreview.CrosshairMenu",
 			"osmiumpvp.potiontimer.PotionTimerMenu",
 			"osmiumpvp.armorhud.ArmorHudMenu",
 			"osmiumpvp.inventoryhud.InventoryHudMenu",
 			"osmiumpvp.totems.TotemsMenu",
 			"osmiumpvp.potions.PotionsMenu",
-			"osmiumpvp.arrows.ArrowsMenu"
+			"osmiumpvp.arrows.ArrowsMenu",
+			"osmiumpvp.helddurability.HeldDurabilityMenu",
+			"osmiumpvp.hitboxes.HitboxesMenu",
+			"osmiumpvp.blockhighlight.BlockHighlightMenu",
+			"osmiumpvp.fpsping.FpsPingMenu\$ForOsmiumUtils"
 		],
 		"osmiumpvp_commands": [
 			"osmiumpvp.packs.PacksMenu\$Commands",

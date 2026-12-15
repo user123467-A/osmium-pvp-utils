@@ -145,6 +145,69 @@ public final class Platform {
 		*///?}
 	}
 
+	/** Takes lines to draw in the world: from, to, color (ARGB) and thickness in pixels. */
+	public interface Lines {
+		void line(net.minecraft.world.phys.Vec3 from, net.minecraft.world.phys.Vec3 to, int color, float width);
+	}
+
+	/** Draws lines in the world every frame, given the partial tick. Blocks and entities in front hide them. */
+	public interface WorldLines {
+		void draw(Lines lines, float partialTick);
+	}
+
+	/** Registers lines to draw in the world every frame. */
+	public static void onWorldLines(WorldLines action) {
+		//? if >=1.21.11 {
+		onWorldFrame(delta -> {
+			try (var collection = Minecraft.getInstance().levelRenderer.collectPerFrameRenderThreadGizmos()) {
+				action.draw((from, to, color, width) -> net.minecraft.gizmos.Gizmos.line(from, to, color, width),
+						delta.getGameTimeDeltaPartialTick(false));
+			}
+		});
+		//?} elif fabric && >=1.21.9 {
+		/*net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(context -> drawLines(action));
+		*///?} elif fabric {
+		/*net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(context -> drawLines(action));
+		*///?} elif >=1.21.6 {
+		/*NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent.AfterEntities event) -> drawLines(action));
+		*///?} else {
+		/*NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.client.event.RenderLevelStageEvent event) -> {
+			if (event.getStage() == net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
+				drawLines(action);
+			}
+		});
+		*///?}
+	}
+
+	//? if <1.21.11 {
+	/*// Before 1.21.11 there are no line gizmos: each line is a thin strip turned towards the camera.
+	private static void drawLines(WorldLines action) {
+		Minecraft mc = Minecraft.getInstance();
+		net.minecraft.world.phys.Vec3 eye = mc.gameRenderer.getMainCamera().getPosition();
+		var type = net.minecraft.client.renderer.RenderType.debugQuads();
+		var source = mc.renderBuffers().bufferSource();
+		var buffer = source.getBuffer(type);
+		// Half a pixel's size in the world, one block away.
+		double pixel = Math.tan(Math.toRadians(mc.options.fov().get()) / 2) / mc.getWindow().getHeight();
+		action.draw((from, to, color, width) -> {
+			net.minecraft.world.phys.Vec3 a = closer(from.subtract(eye));
+			net.minecraft.world.phys.Vec3 b = closer(to.subtract(eye));
+			net.minecraft.world.phys.Vec3 along = b.subtract(a);
+			net.minecraft.world.phys.Vec3 sideA = along.cross(a).normalize().scale(a.length() * pixel * width);
+			net.minecraft.world.phys.Vec3 sideB = along.cross(b).normalize().scale(b.length() * pixel * width);
+			for (net.minecraft.world.phys.Vec3 v : new net.minecraft.world.phys.Vec3[] {a.add(sideA), a.subtract(sideA), b.subtract(sideB), b.add(sideB)}) {
+				buffer.addVertex((float) v.x, (float) v.y, (float) v.z).setColor(color);
+			}
+		}, mc.getDeltaTracker().getGameTimeDeltaPartialTick(false));
+		source.endBatch(type);
+	}
+
+	// Slightly towards the camera, so a line on a block's edge isn't half inside the block. Never more than an
+	// eighth of a block, or far away lines would come out in front of the wall they're behind.
+	private static net.minecraft.world.phys.Vec3 closer(net.minecraft.world.phys.Vec3 v) {
+		return v.scale(1 - Math.min(0.004, 0.125 / Math.max(1, v.length())));
+	}
+	*///?}
 
 	/** Adds to item tooltips: called with the item and its tooltip rows, which can be appended to. */
 	public interface TooltipAdd {
@@ -281,7 +344,7 @@ public final class Platform {
 
 	/**
 	 * True when Osmium Utils is installed too. The two then act as one mod: Osmium Utils runs the features both
-	 * have (Packs & Tweaks, Damage Preview, Tab Info) and the main menu; this mod adds its own features' buttons
+	 * have (Packs & Tweaks, Damage Preview, Tab Info, FPS & Ping) and the main menu; this mod adds its own features' buttons
 	 * to that menu ("myutils_menu" entrypoint) and its keys to the Osmium Utils heading in Controls.
 	 */
 	public static boolean merged() {
@@ -291,6 +354,24 @@ public final class Platform {
 		/*return net.neoforged.fml.ModList.get().isLoaded("osmiumutils");
 		*///?}
 	}
+
+	/**
+	 * True if this mod should run its copy of a feature Osmium Utils may also have, named by Osmium Utils' class.
+	 * Checks for the class itself, not just for the mod: an older Osmium Utils may not have the feature yet, and
+	 * then skipping it here would leave the player without it.
+	 */
+	public static boolean runsHere(String osmiumUtilsClass) {
+		return !merged() || !RUN_THERE.computeIfAbsent(osmiumUtilsClass, name -> {
+			try {
+				Class.forName(name, false, Platform.class.getClassLoader());
+				return true;
+			} catch (ClassNotFoundException | LinkageError e) {
+				return false;
+			}
+		});
+	}
+
+	private static final Map<String, Boolean> RUN_THERE = new java.util.concurrent.ConcurrentHashMap<>();
 
 	/**
 	 * The classes other features hand to the main menu ("osmiumpvp_menu", "osmiumpvp_commands"). On Fabric
@@ -313,12 +394,31 @@ public final class Platform {
 		*///?}
 	}
 
+	/**
+	 * This mod's classes for its own menu ("menu" or "commands") and, when Osmium Utils isn't installed to show them,
+	 * those of other mods made for its menu (Osmium Utils Extras), so their buttons still have a place.
+	 */
+	public static <T> List<T> menuEntrypoints(String kind, Class<T> type) {
+		List<T> out = new ArrayList<>(entrypoints("osmiumpvp_" + kind, type));
+		if (!merged()) {
+			for (T other : entrypoints("myutils_" + kind, type)) {
+				if (!other.getClass().getName().startsWith("osmiumpvp.")) {
+					out.add(other);
+				}
+			}
+		}
+		return out;
+	}
+
 	/** NeoForge stand-in for the fabric.mod.json menu entrypoints: keep in step with fabric.mod.json. */
 	static final Map<String, List<String>> ENTRYPOINTS = Map.of(
-			"osmiumpvp_menu", List.of("osmiumpvp.packs.PacksMenu", "osmiumpvp.damagepreview.DamagePreviewMenu", "osmiumpvp.tabinfo.TabInfoMenu", "osmiumpvp.potiontimer.PotionTimerMenu", "osmiumpvp.armorhud.ArmorHudMenu", "osmiumpvp.inventoryhud.InventoryHudMenu", "osmiumpvp.totems.TotemsMenu", "osmiumpvp.potions.PotionsMenu", "osmiumpvp.arrows.ArrowsMenu"),
+			"osmiumpvp_menu", List.of("osmiumpvp.packs.PacksMenu", "osmiumpvp.damagepreview.DamagePreviewMenu", "osmiumpvp.tabinfo.TabInfoMenu", "osmiumpvp.potiontimer.PotionTimerMenu", "osmiumpvp.armorhud.ArmorHudMenu", "osmiumpvp.inventoryhud.InventoryHudMenu", "osmiumpvp.totems.TotemsMenu", "osmiumpvp.potions.PotionsMenu", "osmiumpvp.arrows.ArrowsMenu",
+					"osmiumpvp.helddurability.HeldDurabilityMenu", "osmiumpvp.hitboxes.HitboxesMenu", "osmiumpvp.blockhighlight.BlockHighlightMenu", "osmiumpvp.fpsping.FpsPingMenu"),
 			"osmiumpvp_commands", List.of("osmiumpvp.packs.PacksMenu$Commands", "osmiumpvp.damagepreview.DamagePreviewMenu$Commands"),
 			// With Osmium Utils installed, menu/mixin/OsmiumUtilsEntrypointsMixin adds these to its menu.
-			"myutils_menu", List.of("osmiumpvp.potiontimer.PotionTimerMenu", "osmiumpvp.armorhud.ArmorHudMenu", "osmiumpvp.inventoryhud.InventoryHudMenu", "osmiumpvp.totems.TotemsMenu", "osmiumpvp.potions.PotionsMenu", "osmiumpvp.arrows.ArrowsMenu"));
+			"myutils_menu", List.of("osmiumpvp.damagepreview.CrosshairMenu", "osmiumpvp.potiontimer.PotionTimerMenu", "osmiumpvp.armorhud.ArmorHudMenu", "osmiumpvp.inventoryhud.InventoryHudMenu", "osmiumpvp.totems.TotemsMenu", "osmiumpvp.potions.PotionsMenu", "osmiumpvp.arrows.ArrowsMenu",
+					"osmiumpvp.helddurability.HeldDurabilityMenu", "osmiumpvp.hitboxes.HitboxesMenu", "osmiumpvp.blockhighlight.BlockHighlightMenu",
+					"osmiumpvp.fpsping.FpsPingMenu$ForOsmiumUtils"));
 
 	//? if neoforge {
 	/*private static final List<KeyMapping> KEYS = new ArrayList<>();

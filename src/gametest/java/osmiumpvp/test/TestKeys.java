@@ -24,7 +24,11 @@ final class TestKeys {
 			Map.entry("key.osmiumpvp.inventoryhud.toggle", InputConstants.KEY_V),
 			Map.entry("key.osmiumpvp.totems.toggle", InputConstants.KEY_H),
 			Map.entry("key.osmiumpvp.potions.toggle", InputConstants.KEY_Y),
-			Map.entry("key.osmiumpvp.arrows.toggle", InputConstants.KEY_B));
+			Map.entry("key.osmiumpvp.arrows.toggle", InputConstants.KEY_B),
+			Map.entry("key.osmiumpvp.helddurability.toggle", InputConstants.KEY_Z),
+			Map.entry("key.osmiumpvp.hitboxes.toggle", InputConstants.KEY_X),
+			Map.entry("key.osmiumpvp.blockhighlight.toggle", InputConstants.KEY_C),
+			Map.entry("key.osmiumpvp.fpsping.toggle", InputConstants.KEY_COMMA));
 
 	private TestKeys() {
 	}

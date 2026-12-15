@@ -58,7 +58,7 @@ public class CommandsScreen extends Screen {
 	public static List<Row> rows() {
 		Map<String, List<String[]>> sections = new LinkedHashMap<>();
 		sections.computeIfAbsent("Osmium PvP Utils", k -> new ArrayList<>()).add(new String[] {"/osmiumpvp", "Open the Osmium PvP Utils menu"});
-		for (Supplier supplier : Platform.entrypoints("osmiumpvp_commands", Supplier.class)) {
+		for (Supplier supplier : Platform.menuEntrypoints("commands", Supplier.class)) {
 			try {
 				for (var e : ((Map<String, String>) supplier.get()).entrySet()) {
 					String key = e.getKey();

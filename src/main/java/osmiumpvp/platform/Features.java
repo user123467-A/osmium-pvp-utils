@@ -8,11 +8,22 @@ final class Features {
 	static void init() {
 		Platform.setup();
 		new osmiumpvp.menu.MyUtils().onInitializeClient();
-		// With Osmium Utils installed it runs these (it has the same ones), so they don't exist twice.
-		if (!Platform.merged()) {
+		// With Osmium Utils installed it runs the features it has too, so they don't exist twice. Each one is
+		// checked by itself (Platform.runsHere), so one that version doesn't have still runs here.
+		if (Platform.runsHere("statshud.Tweaks")) {
 			new osmiumpvp.packs.Packs().onInitializeClient();
-			new osmiumpvp.damagepreview.DamagePreview().onInitializeClient();
+		}
+		if (Platform.runsHere("tabinfo.TabInfo")) {
 			new osmiumpvp.tabinfo.TabInfo().onInitializeClient();
+		}
+		if (Platform.runsHere("fpsping.FpsPing")) {
+			new osmiumpvp.fpsping.FpsPing().onInitializeClient();
+		}
+		if (Platform.runsHere("damagepreview.DamagePreview")) {
+			new osmiumpvp.damagepreview.DamagePreview().onInitializeClient();
+		} else {
+			// Osmium Utils' Damage Preview has no crosshair text, so that part still runs here.
+			osmiumpvp.damagepreview.DamagePreview.initCrosshair();
 		}
 		new osmiumpvp.potiontimer.PotionTimer().onInitializeClient();
 		new osmiumpvp.armorhud.ArmorHud().onInitializeClient();
@@ -20,6 +31,9 @@ final class Features {
 		new osmiumpvp.totems.Totems().onInitializeClient();
 		new osmiumpvp.potions.Potions().onInitializeClient();
 		new osmiumpvp.arrows.Arrows().onInitializeClient();
+		new osmiumpvp.helddurability.HeldDurability().onInitializeClient();
+		new osmiumpvp.hitboxes.Hitboxes().onInitializeClient();
+		new osmiumpvp.blockhighlight.BlockHighlight().onInitializeClient();
 		// Development-only smoke test (see SmokeTest, which isn't in release jars).
 		if (System.getProperty("osmiumpvp.smoketest") != null) {
 			try {

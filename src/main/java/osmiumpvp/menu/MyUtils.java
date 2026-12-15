@@ -20,6 +20,7 @@ public class MyUtils {
 	private static boolean openMenu;
 
 	public void onInitializeClient() {
+		KeyCarryOver.init();
 		if (Platform.merged()) {
 			// Osmium Utils is installed: its menu (key or /osmium) has this mod's buttons too, so there is
 			// no second menu key, and /osmiumpvp opens that menu.

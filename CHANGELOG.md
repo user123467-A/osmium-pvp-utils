@@ -2,6 +2,27 @@
 
 The newest version comes first; the upload uses the notes under the first heading.
 
+## 1.2.1
+
+- Pick any color for the hitboxes, for when you can hit, and for the FPS and ping text.
+- Block Highlight range can be set to Infinite (as far as your render distance).
+- Fixed: FPS & Ping was missing with an older Osmium Utils installed.
+- Fixed: totem counts were drawn over Damage Preview and Tab Info with Osmium Utils installed.
+- Adding or removing Osmium Utils keeps your key binds and your Damage Preview and Tab Info settings.
+- Osmium Utils Extras' buttons and commands show up in this menu when Osmium Utils isn't installed.
+
+## 1.2.0
+
+- New Held Durability: durability left on your main hand and offhand items, as numbers.
+- New Hitboxes: plain white boxes that turn red while you can hit what's inside. Off by default.
+- New Block Highlight: pick blocks and colors, and those blocks get a bright outline. Not visible through walls.
+- New FPS & Ping display, off by default.
+- The menu scrolls when it doesn't fit the screen.
+
+## 1.1.1
+
+- Fixed: the swing charge % and crit C under the crosshair were missing with Osmium Utils installed. They're now under Crosshair Charge in its menu.
+
 ## 1.1.0
 
 - Now for Fabric and NeoForge on Minecraft 1.21.1 to 26.4 (was Fabric 26.3 only).

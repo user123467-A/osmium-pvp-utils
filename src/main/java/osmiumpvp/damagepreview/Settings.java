@@ -14,6 +14,7 @@ import com.google.gson.GsonBuilder;
 public final class Settings {
 	private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 	private static final Path FILE = Platform.configDir().resolve("osmiumpvp.damagepreview.json");
+	private static final Path OTHER = Platform.configDir().resolve("damagepreview.json");
 
 	/** How far off your crosshair someone can be and still get the preview. */
 	public enum Aim {
@@ -97,9 +98,11 @@ public final class Settings {
 	}
 
 	private static Settings load() {
-		if (Files.exists(FILE)) {
+		// Osmium Utils was installed before and isn't anymore: start with the settings made there.
+		Path file = Files.exists(FILE) || Platform.merged() ? FILE : OTHER;
+		if (Files.exists(file)) {
 			try {
-				Settings s = GSON.fromJson(Files.readString(FILE), Settings.class);
+				Settings s = GSON.fromJson(Files.readString(file), Settings.class);
 				if (s != null) {
 					if (s.aim == null) {
 						s.aim = Aim.NORMAL;
@@ -113,7 +116,7 @@ public final class Settings {
 					return s;
 				}
 			} catch (IOException | RuntimeException e) {
-				System.err.println("[damagepreview] could not read " + FILE + ": " + e);
+				System.err.println("[damagepreview] could not read " + file + ": " + e);
 			}
 		}
 		return new Settings();

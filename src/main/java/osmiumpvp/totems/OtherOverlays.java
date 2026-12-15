@@ -1,5 +1,7 @@
 package osmiumpvp.totems;
 
+import osmiumpvp.platform.Platform;
+
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
@@ -54,11 +56,16 @@ final class OtherOverlays {
 		return damagePreviewRows(player) + tabInfoRows(player);
 	}
 
+	/** This mod's class, or Osmium Utils' when that one runs the feature: the other copy never has a target. */
+	private static String running(String feature) {
+		return Platform.runsHere(feature) ? "osmiumpvp." + feature : feature;
+	}
+
 	private static int tabInfoRows(Player player) {
 		if (!lookedTab) {
 			lookedTab = true;
 			try {
-				Class<?> tab = Class.forName("osmiumpvp.tabinfo.TabInfo");
+				Class<?> tab = Class.forName(running("tabinfo.TabInfo"));
 				MethodHandles.Lookup lookup = MethodHandles.publicLookup();
 				tabTarget = lookup.findStatic(tab, "target", MethodType.methodType(Player.class));
 				tabLines = lookup.findStatic(tab, "lines", MethodType.methodType(List.class));
@@ -80,8 +87,8 @@ final class OtherOverlays {
 		if (!looked) {
 			looked = true;
 			try {
-				Class<?> dp = Class.forName("osmiumpvp.damagepreview.DamagePreview");
-				Class<?> result = Class.forName("osmiumpvp.damagepreview.DamageCalc$Result");
+				Class<?> dp = Class.forName(running("damagepreview.DamagePreview"));
+				Class<?> result = Class.forName(dp.getPackageName() + ".DamageCalc$Result");
 				MethodHandles.Lookup lookup = MethodHandles.publicLookup();
 				dpTarget = lookup.findStatic(dp, "target", MethodType.methodType(net.minecraft.world.entity.LivingEntity.class));
 				dpResult = lookup.findStatic(dp, "result", MethodType.methodType(result));

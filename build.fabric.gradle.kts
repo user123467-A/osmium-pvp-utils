@@ -47,6 +47,12 @@ if (sc.current.version == sc.properties["test.version"]) {
         java.setSrcDirs(listOf(rootProject.file("src/gametest/java")))
         resources.setSrcDirs(listOf(rootProject.file("src/gametest/resources")))
     }
+    // -PextraMods=<jar>;<jar> runs the tests with other mods installed too (e.g. Osmium Utils Extras, see ExtrasMergeTest).
+    findProperty("extraMods")?.let { mods ->
+        tasks.matching { it.name == "runClientGameTest" }.configureEach {
+            (this as JavaExec).jvmArgs("-Dfabric.addMods=$mods")
+        }
+    }
 }
 
 java {
@@ -101,7 +107,7 @@ tasks {
 // Add -Pmodrinth.dryRun to check what would be sent without uploading anything.
 modrinth {
     token = providers.environmentVariable("MODRINTH_TOKEN").orElse(providers.gradleProperty("modrinth.dryRun").map { "dry-run" })
-    projectId = providers.gradleProperty("modrinth.project").orElse(providers.environmentVariable("OSMIUMPVP_MODRINTH_PROJECT"))
+    projectId = providers.gradleProperty("modrinth.project").orElse("LzyNleAT")
     versionNumber = "${sc.properties["mod.version"]}+${sc.current.version}-fabric"
     versionName = "Osmium PvP Utils ${sc.properties["mod.version"]} (Fabric ${sc.current.version})"
     versionType = "release"

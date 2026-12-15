@@ -112,6 +112,9 @@ stonecutter parameters {
         swapRegex(pre1211, ", category, \\d\\)\\);", ", category));")
         swapRegex(pre1211, ", KeyCategory\\.get\\(\\), \\d\\)\\);", ", KeyCategory.get()));")
 
+        swap(v1211to262, "gameRenderer.mainCamera().position()", "gameRenderer.getMainCamera().position()")
+        swap(pre1211, "gameRenderer.mainCamera().position()", "gameRenderer.getMainCamera().getPosition()")
+
         // Before 1.21.9: no input event objects (platform.MouseButtonEvent / KeyEvent stand in), and
         // key categories were plain translation keys.
         val pre1219 = current.parsed < "1.21.9"
@@ -163,6 +166,7 @@ stonecutter parameters {
 
         // Before 1.21.2 (1.21 and 1.21.1).
         val pre1212 = current.parsed < "1.21.2"
+        swap(pre1212, "mc.getDeltaTracker()", "mc.getTimer()")
         swap(pre1212, "weapon.getDamageSource(player)", "player.damageSources().playerAttack(player)")
         swap(pre1212, "EquipmentSlot.VALUES", "EquipmentSlot.values()")
         swapRegex(pre1212, "\\bItemUseAnimation\\b", "UseAnim")

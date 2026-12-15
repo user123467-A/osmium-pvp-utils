@@ -1,5 +1,7 @@
 package osmiumpvp.damagepreview;
 
+import osmiumpvp.platform.Platform;
+
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -41,9 +43,11 @@ public class ColorsScreen extends Screen {
 			new Entry("Crit C (crosshair)", "C", st -> st.critMarkColor, (st, c) -> st.critMarkColor = c));
 
 	private final Screen parent;
+	/** With Osmium Utils installed only the crosshair text is ours, so only its two colors are listed. */
+	private final List<Entry> entries = Platform.merged() ? ENTRIES.subList(ENTRIES.size() - 2, ENTRIES.size()) : ENTRIES;
 
 	public ColorsScreen(Screen parent) {
-		super(Component.literal("Damage Preview: crosshair & colors"));
+		super(Component.literal(Platform.merged() ? "Crosshair Charge" : "Damage Preview: crosshair & colors"));
 		this.parent = parent;
 	}
 
@@ -62,10 +66,10 @@ public class ColorsScreen extends Screen {
 				st -> st.crosshairCrit = !st.crosshairCrit);
 		cycle(x + (w + 4) * 2, 26, w, st -> "Size: " + Math.round(st.crosshairScale * 100) + "%", "Size of the text under the crosshair",
 				Settings::nextCrosshairScale);
-		int y = TOP + ENTRIES.size() * ROW + 8;
+		int y = TOP + entries.size() * ROW + 8;
 		addRenderableWidget(Button.builder(Component.literal("Reset colors"), b -> {
 			Settings fresh = new Settings();
-			for (Entry e : ENTRIES) {
+			for (Entry e : entries) {
 				e.set().set(Settings.get(), e.get().applyAsInt(fresh));
 			}
 			Settings.get().save();
@@ -91,11 +95,11 @@ public class ColorsScreen extends Screen {
 		if (super.mouseClicked(event, doubleClick)) {
 			return true;
 		}
-		for (int i = 0; i < ENTRIES.size(); i++) {
+		for (int i = 0; i < entries.size(); i++) {
 			for (int c = 0; c < PALETTE.length; c++) {
 				int[] at = swatch(i, c);
 				if (event.x() >= at[0] && event.x() < at[0] + SWATCH && event.y() >= at[1] && event.y() < at[1] + SWATCH) {
-					ENTRIES.get(i).set().set(Settings.get(), PALETTE[c]);
+					entries.get(i).set().set(Settings.get(), PALETTE[c]);
 					Settings.get().save();
 					return true;
 				}
@@ -109,8 +113,8 @@ public class ColorsScreen extends Screen {
 		super.extractRenderState(g, mouseX, mouseY, delta);
 		g.centeredText(this.font, getTitle().getString(), this.width / 2, 10, 0xFFFFAA00);
 		Settings st = Settings.get();
-		for (int i = 0; i < ENTRIES.size(); i++) {
-			Entry e = ENTRIES.get(i);
+		for (int i = 0; i < entries.size(); i++) {
+			Entry e = entries.get(i);
 			int color = e.get().applyAsInt(st);
 			int y = TOP + i * ROW;
 			g.text(this.font, e.example(), left(), y + 1, color, true);
