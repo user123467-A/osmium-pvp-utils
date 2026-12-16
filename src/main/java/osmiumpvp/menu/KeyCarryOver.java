@@ -26,7 +26,10 @@ final class KeyCarryOver {
 			"key.osmiumpvp.damagepreview.settings", "key.damagepreview.settings",
 			"key.osmiumpvp.tabinfo.toggle", "key.tabinfo.toggle",
 			"key.osmiumpvp.tabinfo.screen", "key.tabinfo.screen",
-			"key.osmiumpvp.fpsping.toggle", "key.fpsping.toggle");
+			"key.osmiumpvp.fpsping.toggle", "key.fpsping.toggle",
+			"key.osmiumpvp.coords.toggle", "key.coords.toggle",
+			"key.osmiumpvp.freelook.look", "key.freelook.look",
+			"key.osmiumpvp.saturation.toggle", "key.saturation.toggle");
 
 	private static Map<String, String> saved;
 

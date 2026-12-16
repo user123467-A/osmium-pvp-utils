@@ -41,17 +41,22 @@ public class MenuTest implements FabricClientGameTest {
 			}
 			List<String> labels = labels(context);
 			System.out.println("[MenuTest] buttons: " + labels);
-			List<String> want = List.of("Packs & Tweaks|Open", "Damage Preview|ON", "Damage Preview|Settings",
-					"Tab Info|ON", "Tab Info|Settings", "Potion Timers|ON", "Potion Timers|Settings", "Armor HUD|ON", "Armor HUD|Settings",
-					"Inventory HUD|OFF", "Inventory HUD|Settings",
-					"Totem Counter|ON", "Totem Counter|Settings", "Potion Counter|ON", "Potion Counter|Settings",
-					"Arrow Counter|ON", "Arrow Counter|Settings",
-					"Held Durability|ON", "Held Durability|Settings", "Hitboxes|OFF", "Hitboxes|Settings",
-					"Block Highlight|ON", "Block Highlight|Settings", "FPS & Ping|OFF", "FPS & Ping|Settings");
+			List<String> want = List.of("Damage Preview|ON", "Damage Preview|Settings", "Hitboxes|OFF", "Hitboxes|Settings",
+					"Totem Counter|ON", "Totem Counter|Settings", "Potion Timers|ON", "Potion Timers|Settings",
+					"Potion Counter|ON", "Potion Counter|Settings", "Arrow Counter|ON", "Arrow Counter|Settings",
+					"Armor HUD|ON", "Armor HUD|Settings", "Held Durability|ON", "Held Durability|Settings",
+					"Inventory HUD|OFF", "Inventory HUD|Settings", "Saturation|ON", "Saturation|Settings", "Tab Info|ON", "Tab Info|Settings",
+					"Coordinates|OFF", "Coordinates|Settings", "FPS & Ping|OFF", "FPS & Ping|Settings",
+					"Packs & Tweaks|Open", "Free Look|ON", "Free Look|Settings", "Block Highlight|ON", "Block Highlight|Settings");
 			if (!labels.equals(want)) {
 				throw new AssertionError("FAILED: menu buttons are " + labels + ", wanted " + want);
 			}
 			context.takeScreenshot("osmium-pvp-menu");
+			for (String feature : List.of("Damage Preview", "Tab Info", "Packs & Tweaks")) {
+				showGroup(context, feature);
+				context.takeScreenshot("menu-group-of-" + feature.replace(" ", "-").toLowerCase());
+			}
+			checkKeys(context, "key.osmiumpvp.fpsping.toggle");
 
 			click(context, "Tab Info", "ON");
 			if (context.computeOnClient(mc -> TabInfo.enabled()) || !labels(context).contains("Tab Info|OFF")) {
@@ -75,9 +80,13 @@ public class MenuTest implements FabricClientGameTest {
 			expectSettings(context, "Hitboxes", osmiumpvp.hitboxes.OptionsScreen.class);
 			expectSettings(context, "Block Highlight", osmiumpvp.blockhighlight.OptionsScreen.class);
 			expectSettings(context, "FPS & Ping", osmiumpvp.fpsping.OptionsScreen.class);
+			expectSettings(context, "Coordinates", osmiumpvp.coords.OptionsScreen.class);
+			expectSettings(context, "Free Look", osmiumpvp.freelook.OptionsScreen.class);
+			expectSettings(context, "Saturation", osmiumpvp.saturation.OptionsScreen.class);
 			expectSettings(context, "Damage Preview", SettingsScreen.class);
 			click(context, "Tab Info", "Settings");
 			check(context, TabInfoScreen.class);
+			context.takeScreenshot("menu-settings-tab-info");
 			context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 			context.waitTicks(5);
 			context.getInput().pressKey(InputConstants.KEY_M);
@@ -223,6 +232,9 @@ public class MenuTest implements FabricClientGameTest {
 					continue;
 				}
 				count++;
+				if (net.minecraft.network.chat.Component.translatable(n).getString().equals(n)) {
+					bad.add(n + " has no name in the language files");
+				}
 				if (mine == null) {
 					mine = key.getCategory();
 				}
@@ -281,24 +293,97 @@ public class MenuTest implements FabricClientGameTest {
 	}
 
 	private static void click(ClientGameTestContext context, String section, String label) {
-		// The menu scrolls when it doesn't fit: bring the button into view first.
-		for (int i = 0; i < 40 && !context.computeOnClient(mc -> {
-			Button b = ((MenuScreen) mc.gui.screen()).button(section, label);
-			return b == null || b.visible;
-		}); i++) {
-			context.getInput().scroll(i < 10 ? 2 : -1);
+		showGroup(context, section);
+		clickButton(context, section + "|" + label, screen -> screen.button(section, label));
+	}
+
+	/** Opens the group the feature is in, with its button on the left. */
+	private static void showGroup(ClientGameTestContext context, String section) {
+		clickButton(context, "group of " + section, screen -> screen.groupButton(section));
+	}
+
+	private static void clickButton(ClientGameTestContext context, String what, java.util.function.Function<MenuScreen, Button> find) {
+		// A long group scrolls: go down until the row is there.
+		for (int i = 0; i < 10 && context.computeOnClient(mc -> find.apply((MenuScreen) mc.gui.screen()) == null); i++) {
+			context.getInput().scroll(-1);
 			context.waitTicks(1);
 		}
 		int[] at = context.computeOnClient(mc -> {
-			Button b = ((MenuScreen) mc.gui.screen()).button(section, label);
+			Button b = find.apply((MenuScreen) mc.gui.screen());
 			if (b == null) {
-				throw new AssertionError("FAILED: no '" + section + "|" + label + "' button");
+				throw new AssertionError("FAILED: no '" + what + "' button");
 			}
 			return new int[] { b.getX() + b.getWidth() / 2, b.getY() + b.getHeight() / 2, mc.getWindow().getGuiScale() };
 		});
+		clickAt(context, at);
+	}
+
+	private static void clickAt(ClientGameTestContext context, int[] at) {
 		context.getInput().setCursorPos(at[0] * at[2], at[1] * at[2]);
 		context.waitTicks(1);
 		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
 		context.waitTicks(5);
+	}
+
+	/** A key can be set on the feature's row and on its settings screen, works right away, and Esc clears it. */
+	private static void checkKeys(ClientGameTestContext context, String keyName) {
+		showGroup(context, "FPS & Ping");
+		clickButton(context, "FPS & Ping key", screen -> screen.keyButton("FPS & Ping"));
+		context.takeScreenshot("menu-press-a-key");
+		context.getInput().pressKey(InputConstants.KEY_F8);
+		context.waitTicks(3);
+		expectKey(context, keyName, "key.keyboard.f8");
+		context.takeScreenshot("menu-key-set");
+		click(context, "FPS & Ping", "Settings");
+		clickText(context, "Key (on/off): ");
+		context.getInput().pressKey(InputConstants.KEY_F9);
+		context.waitTicks(3);
+		expectKey(context, keyName, "key.keyboard.f9");
+		context.takeScreenshot("settings-key-set");
+		// Esc clears the key and stays on the screen; the next Esc goes back.
+		clickText(context, "Key (on/off): ");
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(3);
+		expectKey(context, keyName, "key.keyboard.unknown");
+		clickText(context, "Key (on/off): ");
+		context.getInput().pressKey(InputConstants.KEY_F9);
+		context.waitTicks(3);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+		check(context, MenuScreen.class);
+		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
+		context.waitTicks(5);
+		boolean was = context.computeOnClient(mc -> osmiumpvp.fpsping.FpsPing.enabled());
+		context.getInput().pressKey(InputConstants.KEY_F9);
+		context.waitTicks(3);
+		if (context.computeOnClient(mc -> osmiumpvp.fpsping.FpsPing.enabled()) == was) {
+			throw new AssertionError("FAILED: the key set in the settings does nothing in the game");
+		}
+		context.getInput().pressKey(InputConstants.KEY_F9);
+		context.waitTicks(3);
+		TestKeys.bind(context);
+		context.getInput().pressKey(InputConstants.KEY_M);
+		context.waitTicks(5);
+		System.out.println("[MenuTest] PASS: keys can be set in the menu and in a feature's settings");
+	}
+
+	private static void expectKey(ClientGameTestContext context, String keyName, String want) {
+		String is = context.computeOnClient(mc -> java.util.Arrays.stream(mc.options.keyMappings)
+				.filter(k -> k.getName().equals(keyName)).findFirst().orElseThrow().saveString());
+		if (!is.equals(want)) {
+			throw new AssertionError("FAILED: " + keyName + " should be " + want + ", is " + is);
+		}
+	}
+
+	/** Clicks the button on the open screen whose text starts like this. */
+	private static void clickText(ClientGameTestContext context, String start) {
+		clickAt(context, context.computeOnClient(mc -> {
+			for (var child : mc.gui.screen().children()) {
+				if (child instanceof Button b && b.getMessage().getString().startsWith(start)) {
+					return new int[] { b.getX() + b.getWidth() / 2, b.getY() + b.getHeight() / 2, mc.getWindow().getGuiScale() };
+				}
+			}
+			throw new AssertionError("FAILED: no button '" + start + "'");
+		}));
 	}
 }

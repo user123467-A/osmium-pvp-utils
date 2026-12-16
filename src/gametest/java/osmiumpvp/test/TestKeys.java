@@ -28,7 +28,10 @@ final class TestKeys {
 			Map.entry("key.osmiumpvp.helddurability.toggle", InputConstants.KEY_Z),
 			Map.entry("key.osmiumpvp.hitboxes.toggle", InputConstants.KEY_X),
 			Map.entry("key.osmiumpvp.blockhighlight.toggle", InputConstants.KEY_C),
-			Map.entry("key.osmiumpvp.fpsping.toggle", InputConstants.KEY_COMMA));
+			Map.entry("key.osmiumpvp.fpsping.toggle", InputConstants.KEY_COMMA),
+			Map.entry("key.osmiumpvp.coords.toggle", InputConstants.KEY_PERIOD),
+			Map.entry("key.osmiumpvp.freelook.look", InputConstants.KEY_LALT),
+			Map.entry("key.osmiumpvp.saturation.toggle", InputConstants.KEY_SEMICOLON));
 
 	private TestKeys() {
 	}

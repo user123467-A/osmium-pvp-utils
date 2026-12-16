@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
@@ -94,6 +95,67 @@ public final class SmokeTest {
 		step("block-highlight-settings", () -> menu("Block Highlight|Settings"));
 		step("pick-blocks", () -> open(new osmiumpvp.blockhighlight.PickScreen(null)));
 		step("fps-ping-settings", () -> menu("FPS & Ping|Settings"));
+		step("coordinates-settings", () -> {
+			osmiumpvp.coords.Coords.setEnabled(true);
+			osmiumpvp.coords.Settings.get().otherDimension = true;
+			menu("Coordinates|Settings");
+		});
+		step("free-look-settings", () -> menu("Free Look|Settings"));
+		// Starts free look with its key, then turns the mouse: the camera goes around, the player stays.
+		step("free-look-start", () -> {
+			open(null);
+			osmiumpvp.freelook.Settings.get().toggle = true;
+			for (var key : Minecraft.getInstance().options.keyMappings) {
+				if (key.getName().equals("key.osmiumpvp.freelook.look")) {
+					var code = com.mojang.blaze3d.platform.InputConstants.getKey("key.keyboard.period");
+					key.setKey(code);
+					net.minecraft.client.KeyMapping.resetMapping();
+					net.minecraft.client.KeyMapping.click(code);
+				}
+			}
+		});
+		step("free-look", () -> {
+			var player = Minecraft.getInstance().player;
+			float yaw = player.getYRot();
+			if (!Platform.runsHere("freelook.FreeLook")) {
+				return; // Osmium Utils runs it
+			}
+			player.turn(900, 100);
+			if (!osmiumpvp.freelook.FreeLook.active() || player.getYRot() != yaw) {
+				throw new IllegalStateException("free look: active " + osmiumpvp.freelook.FreeLook.active() + ", player turned from " + yaw + " to " + player.getYRot());
+			}
+		});
+		step("free-look-end", () -> {
+			osmiumpvp.freelook.Settings.get().toggle = false;
+		});
+		step("saturation-settings", () -> {
+			open(null);
+			menu("Saturation|Settings");
+		});
+		// 11 hunger, 6.5 saturation and steak in hand: gold outlines with the see-through preview to their left.
+		step("saturation", () -> {
+			open(null);
+			command("item replace entity @a weapon.mainhand with cooked_beef 5");
+			MinecraftServer server = Minecraft.getInstance().getSingleplayerServer();
+			server.execute(() -> {
+				var food = server.getPlayerList().getPlayers().get(0).getFoodData();
+				food.setFoodLevel(11);
+				food.setSaturation(6.5f);
+			});
+			osmiumpvp.saturation.Saturation.forceFlash = 1;
+		});
+		step("saturation-tooltip", () -> open(new Screen(net.minecraft.network.chat.Component.literal("Saturation")) {
+			@Override
+			public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+				super.extractRenderState(g, mouseX, mouseY, delta);
+				g.setTooltipForNextFrame(this.font, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COOKED_CHICKEN), 40, 60);
+			}
+		}));
+		step("saturation-done", () -> {
+			open(null);
+			osmiumpvp.saturation.Saturation.forceFlash = -1;
+			command("item replace entity @a weapon.mainhand with diamond_sword");
+		});
 		// A husk in reach (red box), one too far (white), one behind a wall (hidden); outlined blocks, one of them behind the wall.
 		step("world-lines-setup", () -> {
 			open(null);
@@ -178,6 +240,11 @@ public final class SmokeTest {
 			osmiumpvp.tabinfo.TabInfo.forceTarget(Minecraft.getInstance().player);
 			Minecraft.getInstance().options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK);
 		});
+		// OSMIUM_SMOKE_ONLY=saturation runs just the steps whose name starts with that (and the setup).
+		String only = System.getenv("OSMIUM_SMOKE_ONLY");
+		if (only != null && !only.isBlank()) {
+			STEPS.removeIf(s -> !s.name().startsWith(only) && !s.name().equals("setup") && !s.name().equals("world"));
+		}
 		Platform.onTick(SmokeTest::tick);
 	}
 

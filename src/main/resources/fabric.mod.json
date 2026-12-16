@@ -3,7 +3,7 @@
 	"id": "${id}",
 	"version": "${version}",
 	"name": "${name}",
-	"description": "PvP helpers: pack mixer and tweaks, damage preview, tab info, potion timers, armor HUD, totem pop counter, potion and arrow counters, held item durability, hitboxes, block highlight, FPS and ping. Type /osmiumpvp for the menu. Client-side only.",
+	"description": "PvP helpers: pack mixer and tweaks, damage preview, tab info, potion timers, armor HUD, totem pop counter, potion and arrow counters, held item durability, hitboxes, block highlight, FPS and ping, coordinates, free look, saturation on the hunger bar. Type /osmiumpvp for the menu. Client-side only.",
 	"authors": [
 		"Not_osmium"
 	],
@@ -32,7 +32,10 @@
 			"osmiumpvp.helddurability.HeldDurabilityMenu",
 			"osmiumpvp.hitboxes.HitboxesMenu",
 			"osmiumpvp.blockhighlight.BlockHighlightMenu",
-			"osmiumpvp.fpsping.FpsPingMenu"
+			"osmiumpvp.fpsping.FpsPingMenu",
+			"osmiumpvp.coords.CoordsMenu",
+			"osmiumpvp.freelook.FreeLookMenu",
+			"osmiumpvp.saturation.SaturationMenu"
 		],
 		"myutils_menu": [
 			"osmiumpvp.damagepreview.CrosshairMenu",
@@ -45,7 +48,10 @@
 			"osmiumpvp.helddurability.HeldDurabilityMenu",
 			"osmiumpvp.hitboxes.HitboxesMenu",
 			"osmiumpvp.blockhighlight.BlockHighlightMenu",
-			"osmiumpvp.fpsping.FpsPingMenu\$ForOsmiumUtils"
+			"osmiumpvp.fpsping.FpsPingMenu\$ForOsmiumUtils",
+			"osmiumpvp.coords.CoordsMenu\$ForOsmiumUtils",
+			"osmiumpvp.freelook.FreeLookMenu\$ForOsmiumUtils",
+			"osmiumpvp.saturation.SaturationMenu\$ForOsmiumUtils"
 		],
 		"osmiumpvp_commands": [
 			"osmiumpvp.packs.PacksMenu\$Commands",
@@ -56,7 +62,9 @@
 		"osmiumpvp.packs.mixins.json",
 		"osmiumpvp.potiontimer.mixins.json",
 		"osmiumpvp.inventoryhud.mixins.json",
-		"osmiumpvp.totems.mixins.json"
+		"osmiumpvp.totems.mixins.json",
+		"osmiumpvp.freelook.mixins.json",
+		"osmiumpvp.saturation.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.16.10",

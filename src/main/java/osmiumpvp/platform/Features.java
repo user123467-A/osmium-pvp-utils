@@ -19,6 +19,15 @@ final class Features {
 		if (Platform.runsHere("fpsping.FpsPing")) {
 			new osmiumpvp.fpsping.FpsPing().onInitializeClient();
 		}
+		if (Platform.runsHere("coords.Coords")) {
+			new osmiumpvp.coords.Coords().onInitializeClient();
+		}
+		if (Platform.runsHere("freelook.FreeLook")) {
+			new osmiumpvp.freelook.FreeLook().onInitializeClient();
+		}
+		if (Platform.runsHere("saturation.Saturation")) {
+			new osmiumpvp.saturation.Saturation().onInitializeClient();
+		}
 		if (Platform.runsHere("damagepreview.DamagePreview")) {
 			new osmiumpvp.damagepreview.DamagePreview().onInitializeClient();
 		} else {
