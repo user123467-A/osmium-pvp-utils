@@ -2,6 +2,10 @@
 
 The newest version comes first; the upload uses the notes under the first heading.
 
+## 1.7.0
+
+- Armor trims: pick the trim pattern and color you see on your own armor, per piece, or hide trims. Only on your screen; others see your real armor. Under Tweaks > Armor trims.
+
 ## 1.6.0
 
 - New Mace Preview, off by default: hold a mace and the players below you change color. Green dies to a smash from your height, red survives, yellow is saved by a totem. Pick your own colors in its settings. Some servers may not allow it.

@@ -86,6 +86,7 @@ stonecutter parameters {
         swap(pre261, "super.extractRenderState(", "super.render(")
         swap(pre261, "void extractBackground(", "void renderBackground(")
         swap(pre261, "super.extractBackground(", "super.renderBackground(")
+        swap(pre261, "InventoryScreen.extractEntityInInventoryFollowsMouse(", "InventoryScreen.renderEntityInInventoryFollowsMouse(")
         swap(pre261, "\"extractCrosshair\"", "\"renderCrosshair\"")
 
         // PvP HUDs: items were drawn with renderItem, effect icons in renderEffects, and the item draw record lived elsewhere.
@@ -171,6 +172,7 @@ stonecutter parameters {
         swap(pre1212, ".setPixel(x, FIRST_ROW + i, written[i])", ".setPixelRGBA(x, FIRST_ROW + i, net.minecraft.util.FastColor.ABGR32.fromArgb32(written[i]))")
         swap(pre1212, "mc.getDeltaTracker()", "mc.getTimer()")
         swap(pre1212, "weapon.getDamageSource(player)", "player.damageSources().playerAttack(player)")
+        swap(pre1212, "net.minecraft.world.item.equipment.trim.", "net.minecraft.world.item.armortrim.")
         swap(pre1212, "EquipmentSlot.VALUES", "EquipmentSlot.values()")
         swapRegex(pre1212, "\\bItemUseAnimation\\b", "UseAnim")
         swap(pre1212, "WorldPresets::createTestWorldDimensions", "WorldPresets::createNormalWorldDimensions")

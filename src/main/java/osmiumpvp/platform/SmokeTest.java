@@ -80,6 +80,21 @@ public final class SmokeTest {
 			osmiumpvp.packs.TweaksScreen.section = osmiumpvp.packs.TweaksScreen.Section.PARTICLES;
 			open(osmiumpvp.packs.Ui.open(osmiumpvp.packs.Ui.Tab.TWEAKS));
 		});
+		// Iron armor with the Silence trim in gold, and in diamond on the legs; the boots' real trim is hidden.
+		step("tweaks-trims", () -> {
+			for (String piece : new String[] {"head iron_helmet", "chest iron_chestplate", "legs iron_leggings", "feet iron_boots"}) {
+				command("item replace entity @a armor." + piece.replace(" ", " with "));
+			}
+			command("item replace entity @a armor.feet with iron_boots[trim={pattern:\"minecraft:rib\",material:\"minecraft:redstone\"}]");
+			osmiumpvp.packs.Tweaks.resetAll();
+			for (var slot : osmiumpvp.packs.Tweaks.ARMOR) {
+				osmiumpvp.packs.Tweaks.trim(slot).pattern = "minecraft:silence";
+			}
+			osmiumpvp.packs.Tweaks.trim(net.minecraft.world.entity.EquipmentSlot.LEGS).material = "minecraft:diamond";
+			osmiumpvp.packs.Tweaks.trim(net.minecraft.world.entity.EquipmentSlot.FEET).pattern = osmiumpvp.packs.Tweaks.NO_TRIM;
+			osmiumpvp.packs.TweaksScreen.section = osmiumpvp.packs.TweaksScreen.Section.TRIMS;
+			open(osmiumpvp.packs.Ui.open(osmiumpvp.packs.Ui.Tab.TWEAKS));
+		});
 		step("texture-editor", () -> open(osmiumpvp.packs.Ui.open(osmiumpvp.packs.Ui.Tab.CREATE)));
 		step("damage-preview-settings", () -> menu("Damage Preview|Settings"));
 		step("tab-info-settings", () -> menu("Tab Info|Settings"));
