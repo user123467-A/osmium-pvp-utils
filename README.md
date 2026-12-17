@@ -13,6 +13,7 @@ Client-side PvP helpers for Fabric (with Fabric API) and NeoForge, Minecraft 1.2
 - **Arrow Counter**: arrows left, per kind, while holding a bow or crossbow
 - **Held Durability**: durability left on your main hand and offhand items, as numbers
 - **Hitboxes**: boxes that change color while you can hit what's inside, in any colors
+- **Mace Preview**: while you hold a mace, shows which players below would die to a smash from your height (some servers may not allow it)
 - **Block Highlight**: a bright outline in your color around the blocks you pick (not through walls)
 - **FPS & Ping**: your frame rate and ping
 - **Coordinates**: your position and direction

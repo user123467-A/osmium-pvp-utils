@@ -91,6 +91,7 @@ public final class SmokeTest {
 		step("arrow-counter-settings", () -> menu("Arrow Counter|Settings"));
 		step("held-durability-settings", () -> menu("Held Durability|Settings"));
 		step("hitboxes-settings", () -> menu("Hitboxes|Settings"));
+		step("mace-preview-settings", () -> menu("Mace Preview|Settings"));
 		step("block-highlight-settings", () -> menu("Block Highlight|Settings"));
 		step("pick-blocks", () -> open(new osmiumpvp.blockhighlight.PickScreen(null)));
 		step("fps-ping-settings", () -> menu("FPS & Ping|Settings"));
@@ -203,6 +204,41 @@ public final class SmokeTest {
 			if (red != 1 || white != 2) {
 				throw new IllegalStateException("hitboxes: " + red + " red, " + white + " white");
 			}
+		});
+		// From a ledge with a mace: three husks, red (armor), green (bare) and yellow (totem).
+		step("mace-preview-setup", () -> {
+			open(null);
+			osmiumpvp.hitboxes.Hitboxes.setEnabled(false);
+			osmiumpvp.inventoryhud.InventoryHud.setEnabled(false);
+			osmiumpvp.damagepreview.DamagePreview.setEnabled(false);
+			osmiumpvp.macepreview.Settings.get().mobs = true;
+			osmiumpvp.macepreview.MacePreview.setEnabled(true);
+			command("kill @e[type=husk]");
+			command("execute at @p run fill ~-9 180 ~-9 ~9 180 ~9 minecraft:stone");
+			command("execute at @p run fill ~-9 181 ~-9 ~9 189 ~9 minecraft:air");
+			command("execute at @p run setblock ~ 189 ~ minecraft:stone");
+			command("execute as @p at @s align xz run tp @s ~0.5 190 ~0.5 0 50");
+			command("execute at @p run summon husk ~2 181 ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"armor\"]}");
+			command("execute at @p run summon husk ~ 181 ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b}");
+			command("execute at @p run summon husk ~-2 181 ~6 {NoAI:1b,Silent:1b,PersistenceRequired:1b,Tags:[\"totem\"]}");
+			for (String piece : List.of("head with minecraft:netherite_helmet", "chest with minecraft:netherite_chestplate",
+					"legs with minecraft:netherite_leggings", "feet with minecraft:netherite_boots")) {
+				command("item replace entity @e[tag=armor] armor." + piece + "[enchantments={protection:4}]");
+			}
+			command("item replace entity @e[tag=totem] weapon.offhand with minecraft:totem_of_undying");
+			command("item replace entity @p weapon.mainhand with minecraft:mace");
+		});
+		step("mace-preview", () -> {
+			clearChat();
+			var got = osmiumpvp.macepreview.MacePreview.marks().stream().filter(m -> m.target().getY() > 180 && m.target().getY() < 182).map(m -> m.verdict().name()).sorted().toList();
+			if (!got.equals(List.of("DIES", "SURVIVES", "TOTEM"))) {
+				throw new IllegalStateException("mace preview: " + got);
+			}
+		});
+		step("mace-preview-done", () -> {
+			osmiumpvp.macepreview.MacePreview.setEnabled(false);
+			osmiumpvp.damagepreview.DamagePreview.setEnabled(true);
+			command("execute as @p at @s run tp @s ~ 181 ~ 0 10");
 		});
 		step("hud", () -> {
 			open(null);

@@ -2,6 +2,10 @@
 
 The newest version comes first; the upload uses the notes under the first heading.
 
+## 1.6.0
+
+- New Mace Preview, off by default: hold a mace and the players below you change color. Green dies to a smash from your height, red survives, yellow is saved by a totem. Pick your own colors in its settings. Some servers may not allow it.
+
 ## 1.5.1
 
 - Packs & Tweaks has its old look back.

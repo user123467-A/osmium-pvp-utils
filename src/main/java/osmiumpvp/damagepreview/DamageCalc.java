@@ -164,6 +164,21 @@ public final class DamageCalc {
 		return base + magicBoost;
 	}
 
+	/** What a full-charge mace smash does after falling this far (the game's own formula in MaceItem), whatever you've fallen so far. */
+	public static double smash(Player player, LivingEntity target, double fall, boolean crit) {
+		ItemStack mace = player.getWeaponItem();
+		float base = (float) attribute(player, Attributes.ATTACK_DAMAGE);
+		float magicBoost = enchantValue(mace, EnchantmentEffectComponents.DAMAGE, target, base) - base;
+		double bonus = fall <= 3 ? 4 * fall : fall <= 8 ? 12 + 2 * (fall - 3) : 14 + fall;
+		bonus += enchantValue(mace, EnchantmentEffectComponents.SMASH_DAMAGE_PER_FALLEN_BLOCK, target, 0f) * fall;
+		float damage = (float) (base + bonus) * (crit ? 1.5F : 1F) + magicBoost;
+		//? if >=1.21.2 {
+		return afterDefense(target, player.damageSources().mace(player), mace, damage);
+		//?} else {
+		/*return afterDefense(target, player.damageSources().playerAttack(player), mace, damage);
+		*///?}
+	}
+
 	/** Damage left after the target's armor, Resistance and protection (LivingEntity.actuallyHurt). */
 	static double afterDefense(LivingEntity target, DamageSource source, ItemStack weapon, float damage) {
 		Holder<DamageType> type = source.typeHolder();

@@ -95,6 +95,15 @@ stonecutter parameters {
         swap(pre261, "\"extractEffects\"", "\"renderEffects\"")
         swap(pre261, "net.minecraft.client.renderer.state.gui.GuiItemRenderState", "net.minecraft.client.gui.render.state.GuiItemRenderState")
 
+        // Mace Preview's armor: render types were in RenderType itself, and the no-cull body type had its own name.
+        swap(pre261 && current.parsed >= "1.21.11", "RenderTypes.entityCutout(", "RenderTypes.entityCutoutNoCull(")
+        val v1212to1210 = current.parsed >= "1.21.2" && current.parsed < "1.21.11"
+        swap(v1212to1210, "import net.minecraft.client.renderer.rendertype.RenderTypes;", "")
+        swap(v1212to1210, "import net.minecraft.client.renderer.rendertype.RenderType;", "import net.minecraft.client.renderer.RenderType;")
+        swap(v1212to1210, "RenderTypes.entityCutout(", "RenderType.entityCutoutNoCull(")
+        swap(v1212to1210, "net/minecraft/client/renderer/rendertype/RenderTypes;", "net/minecraft/client/renderer/RenderType;")
+        swap(v1212to1210, "net/minecraft/client/renderer/rendertype/RenderType;", "net/minecraft/client/renderer/RenderType;")
+
         // Before 1.21.11: Identifier was ResourceLocation; predicates were in "critereon".
         val pre1211 = current.parsed < "1.21.11"
         swapRegex(pre1211, "\\bIdentifier\\b", "ResourceLocation")
@@ -158,6 +167,8 @@ stonecutter parameters {
 
         // Before 1.21.2 (1.21 and 1.21.1).
         val pre1212 = current.parsed < "1.21.2"
+        // NativeImage took colors as ABGR.
+        swap(pre1212, ".setPixel(x, FIRST_ROW + i, written[i])", ".setPixelRGBA(x, FIRST_ROW + i, net.minecraft.util.FastColor.ABGR32.fromArgb32(written[i]))")
         swap(pre1212, "mc.getDeltaTracker()", "mc.getTimer()")
         swap(pre1212, "weapon.getDamageSource(player)", "player.damageSources().playerAttack(player)")
         swap(pre1212, "EquipmentSlot.VALUES", "EquipmentSlot.values()")

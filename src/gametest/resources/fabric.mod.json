@@ -13,6 +13,7 @@
 			"osmiumpvp.test.PvpHudTest",
 			"osmiumpvp.test.TotemTest",
 			"osmiumpvp.test.PvpToolsTest",
+			"osmiumpvp.test.MacePreviewTest",
 			"osmiumpvp.test.CoordsTest",
 			"osmiumpvp.test.FreeLookTest",
 			"osmiumpvp.test.SaturationTest",

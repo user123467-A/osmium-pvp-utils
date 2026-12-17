@@ -8,7 +8,7 @@ modId = "${id}"
 displayName = "${name}"
 version = "${version}"
 authors = "Not_osmium"
-description = "PvP helpers: pack mixer and tweaks, damage preview, tab info, potion timers, armor HUD, totem pop counter, potion and arrow counters, held item durability, hitboxes, block highlight, FPS and ping, coordinates, free look, saturation on the hunger bar. Type /osmiumpvp for the menu. Client-side only."
+description = "PvP helpers: pack mixer and tweaks, damage preview, tab info, potion timers, armor HUD, totem pop counter, potion and arrow counters, held item durability, hitboxes, mace preview, block highlight, FPS and ping, coordinates, free look, saturation on the hunger bar. Type /osmiumpvp for the menu. Client-side only."
 ${icon_key} = "assets/osmiumpvp/icon.png"
 displayURL = "https://github.com/user123467-A/osmium-pvp-utils"
 
@@ -20,6 +20,8 @@ config = "osmiumpvp.potiontimer.mixins.json"
 
 [[mixins]]
 config = "osmiumpvp.totems.mixins.json"
+[[mixins]]
+config = "osmiumpvp.macepreview.mixins.json"
 
 [[mixins]]
 config = "osmiumpvp.inventoryhud.mixins.json"
