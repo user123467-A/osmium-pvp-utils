@@ -1,5 +1,6 @@
 package osmiumpvp.menu;
 
+import osmiumpvp.common.KeyButtons;
 import osmiumpvp.platform.Platform;
 
 import java.util.ArrayList;

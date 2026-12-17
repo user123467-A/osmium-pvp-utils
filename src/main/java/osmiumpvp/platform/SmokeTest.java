@@ -19,7 +19,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.server.MinecraftServer;
 
 /**
@@ -100,7 +99,11 @@ public final class SmokeTest {
 			osmiumpvp.coords.Settings.get().otherDimension = true;
 			menu("Coordinates|Settings");
 		});
-		step("free-look-settings", () -> menu("Free Look|Settings"));
+		step("free-look-settings", () -> {
+			if (Platform.runsHere("freelook.FreeLook")) { // else Osmium Utils runs it, and this screen is never opened
+				menu("Free Look|Settings");
+			}
+		});
 		// Starts free look with its key, then turns the mouse: the camera goes around, the player stays.
 		step("free-look-start", () -> {
 			open(null);
@@ -175,8 +178,8 @@ public final class SmokeTest {
 			command("execute at @p run setblock ~4 181 ~5 minecraft:obsidian");
 			command("execute at @p run setblock ~4 182 ~5 minecraft:chest");
 		});
-		step("hitbox-colors", () -> open(new osmiumpvp.hitboxes.ColorScreen("Hitbox colors", null, List.of(
-				new osmiumpvp.hitboxes.ColorScreen.Entry("Normal", () -> osmiumpvp.hitboxes.Settings.get().color,
+		step("hitbox-colors", () -> open(new osmiumpvp.common.ColorScreen("Hitbox colors", null, List.of(
+				new osmiumpvp.common.ColorScreen.Entry("Normal", () -> osmiumpvp.hitboxes.Settings.get().color,
 						c -> osmiumpvp.hitboxes.Settings.get().color = c, osmiumpvp.hitboxes.Hitboxes.WHITE)), () -> {
 				})));
 		step("world-lines", () -> {

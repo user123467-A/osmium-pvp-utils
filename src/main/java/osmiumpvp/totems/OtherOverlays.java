@@ -10,9 +10,8 @@ import java.util.List;
 import net.minecraft.world.entity.player.Player;
 
 /**
- * Optional, reflection-only links to the Damage Preview and Tab Info features so the pop count
- * sits above their rows instead of on top of them. If that class isn't present it does nothing,
- * so this package still works on its own.
+ * Links to Damage Preview and Tab Info so the pop count sits above their rows instead of on top of them.
+ * By reflection, since with Osmium Utils installed it's that mod's copies that run.
  */
 final class OtherOverlays {
 	private static boolean looked;

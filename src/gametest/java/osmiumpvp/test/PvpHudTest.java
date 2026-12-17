@@ -16,9 +16,9 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import osmiumpvp.armorhud.ArmorHud;
 import osmiumpvp.arrows.Arrows;
-import osmiumpvp.potions.ItemList;
+import osmiumpvp.common.ItemList;
 import osmiumpvp.potions.Potions;
-import osmiumpvp.potiontimer.Hud;
+import osmiumpvp.common.Hud;
 import osmiumpvp.potiontimer.PotionTimer;
 
 /**
@@ -246,6 +246,7 @@ public class PvpHudTest implements FabricClientGameTest {
 			throw new AssertionError("FAILED: toggle keys didn't turn all back on: " + after);
 		}
 		System.out.println("[PvpHudTest] PASS: toggle keys");
+		context.runOnClient(mc -> osmiumpvp.inventoryhud.InventoryHud.setEnabled(false)); // as it starts, for the tests after this one
 	}
 
 	/** Drag the potion timer box to the top-left with the mouse, scroll to grow it; it saves. */

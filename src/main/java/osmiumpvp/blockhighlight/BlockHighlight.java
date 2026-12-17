@@ -1,5 +1,6 @@
 package osmiumpvp.blockhighlight;
 
+import osmiumpvp.common.KeyCategory;
 import osmiumpvp.platform.Platform;
 
 import java.util.ArrayDeque;

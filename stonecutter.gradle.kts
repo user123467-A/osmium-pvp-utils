@@ -4,6 +4,8 @@ plugins {
 
 stonecutter active "26.3-fabric"
 
+apply(from = "bundle.gradle.kts")
+
 stonecutter parameters {
     val (version, loader) = current.project.split('-', limit = 2)
     properties { tags(version, loader) }
@@ -26,9 +28,6 @@ stonecutter parameters {
             "public void \$1(GuiGraphicsExtractor g) { int mouseX = g.mouseX(), mouseY = g.mouseY(); float delta = g.partialTicks();",
         )
         swapRegex(v264, "super\\.(extractRenderState|extractBackground)\\(g, mouseX, mouseY, delta\\)", "super.\$1(g)")
-        // 26.4: widget visibility is private.
-        swapRegex(v264, "(\\w+)\\.visible = (true|false);", "\$1.setVisible(\$2);")
-        swap(v264, "button.visible &&", "button.isVisible() &&")
         swap(v264, "component.visit((style, whole)", "component.visitUnbounded((style, whole)")
 
         // 26.4: GUI sprites take a GuiPipeline.
@@ -87,11 +86,7 @@ stonecutter parameters {
         swap(pre261, "super.extractRenderState(", "super.render(")
         swap(pre261, "void extractBackground(", "void renderBackground(")
         swap(pre261, "super.extractBackground(", "super.renderBackground(")
-        swap(pre261, "\"extractSlot\"", "\"renderSlot\"")
         swap(pre261, "\"extractCrosshair\"", "\"renderCrosshair\"")
-        swapRegex(pre261, "sendOverlayMessage\\((.*)\\);", "displayClientMessage(\$1, true);")
-        swap(pre261, "\"handleContainerInput\"", "\"handleInventoryMouseClick\"")
-        swap(pre261, "ContainerInput", "ClickType")
 
         // PvP HUDs: items were drawn with renderItem, effect icons in renderEffects, and the item draw record lived elsewhere.
         swapRegex(pre261, "\\b(g|graphics)\\.item\\(", "\$1.renderItem(")
@@ -137,8 +132,6 @@ stonecutter parameters {
             "KeyEvent event = new KeyEvent(key0, scancode0, modifiers0);")
         swap(pre1219, "super.keyPressed(event)", "super.keyPressed(event.key(), event.scancode(), event.modifiers())")
         swap(pre1219, "KeyMapping.Category category = KeyCategory.get();", "String category = KeyCategory.get();")
-        swapRegex(pre1219, "new FontDescription\\.Resource\\(\\w+\\.parse\\(FONTS\\[font\\]\\)\\)", "ResourceLocation.parse(FONTS[font])")
-        swap(pre1219, "import net.minecraft.network.chat.FontDescription;", "")
         swap(pre1219, "getProfile().name()", "getProfile().getName()")
         swapRegex(pre1219, "new ChatScreen\\((\\w+), false\\)", "new ChatScreen(\$1)")
 
@@ -161,7 +154,6 @@ stonecutter parameters {
         swap(pre1215, "MobEffects.STRENGTH", "MobEffects.DAMAGE_BOOST")
         swap(pre1215, "MobEffects.SPEED", "MobEffects.MOVEMENT_SPEED")
         swap(pre1215, "MobEffects.SLOWNESS", "MobEffects.MOVEMENT_SLOWDOWN")
-        swap(pre1215, "getInventory().getSelectedItem()", "getInventory().getSelected()")
         swap(pre1215, "getInventory().getNonEquipmentItems()", "getInventory().items")
 
         // Before 1.21.2 (1.21 and 1.21.1).
@@ -170,8 +162,6 @@ stonecutter parameters {
         swap(pre1212, "weapon.getDamageSource(player)", "player.damageSources().playerAttack(player)")
         swap(pre1212, "EquipmentSlot.VALUES", "EquipmentSlot.values()")
         swapRegex(pre1212, "\\bItemUseAnimation\\b", "UseAnim")
-        swap(pre1212, "lookupOrThrow(Registries.ENCHANTMENT)", "registryOrThrow(Registries.ENCHANTMENT)")
-        swap(pre1212, "lookupOrThrow(Registries.DAMAGE_TYPE).get(key)", "registryOrThrow(Registries.DAMAGE_TYPE).getHolder(key)")
         swap(pre1212, "WorldPresets::createTestWorldDimensions", "WorldPresets::createNormalWorldDimensions")
     }
 }

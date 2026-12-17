@@ -1,5 +1,7 @@
 package osmiumpvp.damagepreview;
 
+import osmiumpvp.common.KeyButtons;
+
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;

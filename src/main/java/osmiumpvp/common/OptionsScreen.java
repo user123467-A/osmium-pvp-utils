@@ -1,4 +1,4 @@
-package osmiumpvp.freelook;
+package osmiumpvp.common;
 
 import java.util.List;
 import java.util.function.Supplier;

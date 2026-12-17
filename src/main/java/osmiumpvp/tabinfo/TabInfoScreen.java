@@ -1,5 +1,7 @@
 package osmiumpvp.tabinfo;
 
+import osmiumpvp.common.KeyButtons;
+
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;

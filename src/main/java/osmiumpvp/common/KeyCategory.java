@@ -1,4 +1,4 @@
-package osmiumpvp.armorhud;
+package osmiumpvp.common;
 
 import java.lang.reflect.Field;
 import java.util.List;
@@ -7,13 +7,13 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 
 /**
- * The shared "Osmium PvP Utils" heading in Controls. Every feature keeps its own copy of this class
- * (no shared imports), and whichever loads first registers the category; the rest reuse that
+ * The "Osmium PvP Utils" heading in Controls that all keys are under.
+ * Installed together, the Osmium mods share it: whichever loads first registers it and the others reuse that
  * same instance, since Controls groups keys by the exact category object.
  */
-final class KeyCategory {
+public final class KeyCategory {
 	// With Osmium Utils installed the keys go under its heading (same id and shared property as its copies).
-	static final Identifier ID = osmiumpvp.platform.Platform.merged()
+	public static final Identifier ID = osmiumpvp.platform.Platform.merged()
 			? Identifier.fromNamespaceAndPath("myutils", "main") : Identifier.fromNamespaceAndPath("osmiumpvp", "main");
 
 	private KeyCategory() {
@@ -23,7 +23,7 @@ final class KeyCategory {
 	private static final String SHARED = osmiumpvp.platform.Platform.merged() ? "myutils.keycategory" : "osmiumpvp.menu.keycategory";
 
 	@SuppressWarnings("unchecked")
-	static KeyMapping.Category get() {
+	public static KeyMapping.Category get() {
 		// Whichever feature comes first registers it and leaves it here for the others.
 		if (System.getProperties().get(SHARED) instanceof KeyMapping.Category shared) {
 			return shared;
@@ -55,7 +55,7 @@ final class KeyCategory {
 		return new KeyMapping.Category(ID);
 	}
 	//?} else {
-	/*static String get() {
+	/*public static String get() {
 		// Before 1.21.9 categories were just their translation key.
 		return osmiumpvp.platform.Platform.merged() ? "key.category.myutils.main" : "key.category.osmiumpvp.main";
 	}

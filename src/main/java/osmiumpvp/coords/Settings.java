@@ -1,5 +1,6 @@
 package osmiumpvp.coords;
 
+import osmiumpvp.common.Hud;
 import osmiumpvp.platform.Platform;
 
 import java.io.IOException;

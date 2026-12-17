@@ -1,5 +1,6 @@
 package osmiumpvp.saturation;
 
+import osmiumpvp.common.KeyCategory;
 import osmiumpvp.platform.Platform;
 
 import com.mojang.blaze3d.platform.InputConstants;

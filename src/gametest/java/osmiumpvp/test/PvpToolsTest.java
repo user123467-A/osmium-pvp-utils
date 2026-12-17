@@ -14,6 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
+import osmiumpvp.common.ColorScreen;
 import osmiumpvp.blockhighlight.BlockHighlight;
 import osmiumpvp.blockhighlight.PickScreen;
 import osmiumpvp.fpsping.FpsPing;
@@ -136,14 +137,14 @@ public class PvpToolsTest implements FabricClientGameTest {
 	/** Green for "can hit" from the rainbow bar and the square, purple for normal as a hex code; both saved. */
 	private static void colors(ClientGameTestContext context) {
 		var s = context.computeOnClient(mc -> osmiumpvp.hitboxes.Settings.get());
-		context.runOnClient(mc -> mc.gui.setScreen(new osmiumpvp.hitboxes.ColorScreen("Hitbox colors", null, List.of(
-				new osmiumpvp.hitboxes.ColorScreen.Entry("Can hit", () -> s.hitColor, c -> s.hitColor = c, Hitboxes.RED)), s::save)));
+		context.runOnClient(mc -> mc.gui.setScreen(new ColorScreen("Hitbox colors", null, List.of(
+				new ColorScreen.Entry("Can hit", () -> s.hitColor, c -> s.hitColor = c, Hitboxes.RED)), s::save)));
 		context.waitTicks(3);
-		click(context, context.computeOnClient(mc -> ((osmiumpvp.hitboxes.ColorScreen) mc.gui.screen()).bar(1 / 3f)));
-		click(context, context.computeOnClient(mc -> ((osmiumpvp.hitboxes.ColorScreen) mc.gui.screen()).square(1, 1)));
+		click(context, context.computeOnClient(mc -> ((ColorScreen) mc.gui.screen()).bar(1 / 3f)));
+		click(context, context.computeOnClient(mc -> ((ColorScreen) mc.gui.screen()).square(1, 1)));
 		context.takeScreenshot("hitbox-colors");
-		context.runOnClient(mc -> mc.gui.setScreen(new osmiumpvp.hitboxes.ColorScreen("Hitbox colors", null, List.of(
-				new osmiumpvp.hitboxes.ColorScreen.Entry("Normal", () -> s.color, c -> s.color = c, Hitboxes.WHITE)), s::save)));
+		context.runOnClient(mc -> mc.gui.setScreen(new ColorScreen("Hitbox colors", null, List.of(
+				new ColorScreen.Entry("Normal", () -> s.color, c -> s.color = c, Hitboxes.WHITE)), s::save)));
 		context.waitTicks(3);
 		typeHex(context, "#AA00FF");
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
@@ -163,8 +164,7 @@ public class PvpToolsTest implements FabricClientGameTest {
 	}
 
 	private static void typeHex(ClientGameTestContext context, String hex) {
-		click(context, context.computeOnClient(mc -> mc.gui.screen() instanceof osmiumpvp.hitboxes.ColorScreen c ? c.hexBox()
-				: ((osmiumpvp.fpsping.ColorScreen) mc.gui.screen()).hexBox()));
+		click(context, context.computeOnClient(mc -> ((ColorScreen) mc.gui.screen()).hexBox()));
 		for (int i = 0; i < 7; i++) {
 			context.getInput().pressKey(InputConstants.KEY_BACKSPACE);
 			context.getInput().pressKey(InputConstants.KEY_DELETE);

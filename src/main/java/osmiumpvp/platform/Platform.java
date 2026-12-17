@@ -4,20 +4,17 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.WeakHashMap;
 import java.util.function.Consumer;
 
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.Identifier;
 
 //? if fabric {
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 //? if >=26.1 {
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -42,7 +39,6 @@ import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 //?}
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
-import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.common.NeoForge;
 *///?}
 
@@ -54,11 +50,6 @@ public final class Platform {
 	/** Draws on the HUD. */
 	public interface Hud {
 		void draw(GuiGraphicsExtractor graphics, DeltaTracker delta);
-	}
-
-	/** Draws on top of a screen after it has drawn itself. */
-	public interface ScreenDraw {
-		void draw(Screen screen, GuiGraphicsExtractor graphics);
 	}
 
 	private Platform() {
@@ -221,41 +212,6 @@ public final class Platform {
 		//?} else {
 		/*NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) ->
 				add.add(event.getItemStack(), event.getToolTip()));
-		*///?}
-	}
-
-	/** Runs after any screen has set up its buttons (again after every resize). */
-	public static void onScreenInit(Consumer<Screen> action) {
-		//? if fabric {
-		ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> action.accept(screen));
-		//?} else {
-		/*SCREEN_INIT.add(action);
-		*///?}
-	}
-
-	/** Draws on top of this screen every frame, until it is set up again or closed. */
-	public static void afterScreenDraw(Screen screen, ScreenDraw draw) {
-		//? if fabric {
-		//? if >=26.4 {
-		/*ScreenEvents.afterExtract(screen).register((s, graphics) -> draw.draw(s, graphics));
-		*///?} else {
-		//? if >=26.1 {
-		ScreenEvents.afterExtract(screen).register((s, graphics, mouseX, mouseY, delta) -> draw.draw(s, graphics));
-		//?} else {
-		/*ScreenEvents.afterRender(screen).register((s, graphics, mouseX, mouseY, delta) -> draw.draw(s, graphics));
-		*///?}
-		//?}
-		//?} else {
-		/*SCREEN_DRAW.computeIfAbsent(screen, s -> new ArrayList<>()).add(draw);
-		*///?}
-	}
-
-	/** Runs once when this screen closes. */
-	public static void onScreenRemove(Screen screen, Runnable action) {
-		//? if fabric {
-		ScreenEvents.remove(screen).register(s -> action.run());
-		//?} else {
-		/*SCREEN_REMOVE.computeIfAbsent(screen, s -> new ArrayList<>()).add(action);
 		*///?}
 	}
 
@@ -433,9 +389,6 @@ public final class Platform {
 	//? if neoforge {
 	/*private static final List<KeyMapping> KEYS = new ArrayList<>();
 	private static final Map<Identifier, Hud> HUDS = new java.util.LinkedHashMap<>();
-	private static final List<Consumer<Screen>> SCREEN_INIT = new ArrayList<>();
-	private static final Map<Screen, List<ScreenDraw>> SCREEN_DRAW = new WeakHashMap<>();
-	private static final Map<Screen, List<Runnable>> SCREEN_REMOVE = new WeakHashMap<>();
 
 	// Called once from the NeoForge entry point, before any feature registers anything.
 	static void init(IEventBus modBus) {
@@ -446,21 +399,6 @@ public final class Platform {
 		^///?} else {
 		modBus.addListener((RegisterGuiLayersEvent event) -> HUDS.forEach((id, hud) -> event.registerAboveAll(id, hud::draw)));
 		//?}
-		NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Pre event) -> SCREEN_DRAW.remove(event.getScreen()));
-		NeoForge.EVENT_BUS.addListener((ScreenEvent.Init.Post event) -> SCREEN_INIT.forEach(a -> a.accept(event.getScreen())));
-		NeoForge.EVENT_BUS.addListener((ScreenEvent.Render.Post event) -> {
-			List<ScreenDraw> draws = SCREEN_DRAW.get(event.getScreen());
-			if (draws != null) {
-				draws.forEach(d -> d.draw(event.getScreen(), event.getGuiGraphics()));
-			}
-		});
-		NeoForge.EVENT_BUS.addListener((ScreenEvent.Closing event) -> {
-			SCREEN_DRAW.remove(event.getScreen());
-			List<Runnable> removes = SCREEN_REMOVE.remove(event.getScreen());
-			if (removes != null) {
-				removes.forEach(Runnable::run);
-			}
-		});
 	}
 	*///?}
 }

@@ -1,5 +1,6 @@
 package osmiumpvp.freelook;
 
+import osmiumpvp.common.OptionsScreen;
 import osmiumpvp.platform.Platform;
 
 import java.util.List;
@@ -11,7 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.controls.KeyBindsScreen;
 
-/** Buttons for the main menu ("osmiumpvp_menu" entrypoint); JDK types only, so no dependency on it. */
+/** Buttons for the main menu ("osmiumpvp_menu" entrypoint). */
 public class FreeLookMenu implements Consumer<BiConsumer<Supplier<String>, Runnable>> {
 	@Override
 	public void accept(BiConsumer<Supplier<String>, Runnable> add) {

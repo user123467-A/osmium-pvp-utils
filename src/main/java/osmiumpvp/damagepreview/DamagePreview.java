@@ -1,5 +1,6 @@
 package osmiumpvp.damagepreview;
 
+import osmiumpvp.common.KeyCategory;
 import osmiumpvp.platform.Platform;
 
 import java.util.ArrayList;
@@ -30,22 +31,11 @@ import net.minecraft.world.phys.Vec3;
  * damage your next hit will do, for a normal hit, a crit and your current swing
  * charge, after their armor and protection.
  *
- * Key O turns it on/off, N (or /damagepreview) opens the settings screen.
- *
- * Standalone feature: its own entrypoint, keys, settings file and lang file under the
- * "damagepreview" namespace. It uses nothing from the rest of the mod, so the
- * package can be moved into its own mod as is.
+ * One key turns it on/off, another (or /damagepreview) opens the settings screen.
  */
 public class DamagePreview {
 	public static final String ID = "damagepreview";
 	private static final double RANGE = 32.0;
-
-	private static final int WHITE = 0xFFFFFFFF;
-	private static final int GOLD = 0xFFFFAA00;
-	private static final int AQUA = 0xFF55FFFF;
-	private static final int GREEN = 0xFF55FF55;
-	private static final int GRAY = 0xFFAAAAAA;
-	private static final int RED = 0xFFFF5555;
 
 	private static LivingEntity target;
 	private static DamageCalc.Result result;

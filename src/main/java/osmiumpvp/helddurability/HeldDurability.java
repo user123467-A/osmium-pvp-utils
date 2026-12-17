@@ -1,5 +1,7 @@
 package osmiumpvp.helddurability;
 
+import osmiumpvp.common.Hud;
+import osmiumpvp.common.KeyCategory;
 import osmiumpvp.platform.Platform;
 
 import java.util.ArrayList;

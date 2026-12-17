@@ -4,6 +4,7 @@ import java.util.List;
 
 import com.mojang.blaze3d.platform.InputConstants;
 
+import osmiumpvp.common.OptionsScreen;
 import osmiumpvp.damagepreview.SettingsScreen;
 import osmiumpvp.menu.MenuScreen;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -70,19 +71,19 @@ public class MenuTest implements FabricClientGameTest {
 			click(context, "Potion Timers", "OFF");
 			System.out.println("[MenuTest] PASS: ON/OFF switches flip the feature");
 
-			expectSettings(context, "Potion Timers", osmiumpvp.potiontimer.OptionsScreen.class);
-			expectSettings(context, "Armor HUD", osmiumpvp.armorhud.OptionsScreen.class);
-			expectSettings(context, "Inventory HUD", osmiumpvp.inventoryhud.OptionsScreen.class);
-			expectSettings(context, "Totem Counter", osmiumpvp.totems.OptionsScreen.class);
-			expectSettings(context, "Potion Counter", osmiumpvp.potions.OptionsScreen.class);
-			expectSettings(context, "Arrow Counter", osmiumpvp.arrows.OptionsScreen.class);
-			expectSettings(context, "Held Durability", osmiumpvp.helddurability.OptionsScreen.class);
-			expectSettings(context, "Hitboxes", osmiumpvp.hitboxes.OptionsScreen.class);
-			expectSettings(context, "Block Highlight", osmiumpvp.blockhighlight.OptionsScreen.class);
-			expectSettings(context, "FPS & Ping", osmiumpvp.fpsping.OptionsScreen.class);
-			expectSettings(context, "Coordinates", osmiumpvp.coords.OptionsScreen.class);
-			expectSettings(context, "Free Look", osmiumpvp.freelook.OptionsScreen.class);
-			expectSettings(context, "Saturation", osmiumpvp.saturation.OptionsScreen.class);
+			expectSettings(context, "Potion Timers", OptionsScreen.class);
+			expectSettings(context, "Armor HUD", OptionsScreen.class);
+			expectSettings(context, "Inventory HUD", OptionsScreen.class);
+			expectSettings(context, "Totem Counter", OptionsScreen.class);
+			expectSettings(context, "Potion Counter", OptionsScreen.class);
+			expectSettings(context, "Arrow Counter", OptionsScreen.class);
+			expectSettings(context, "Held Durability", OptionsScreen.class);
+			expectSettings(context, "Hitboxes", OptionsScreen.class);
+			expectSettings(context, "Block Highlight", OptionsScreen.class);
+			expectSettings(context, "FPS & Ping", OptionsScreen.class);
+			expectSettings(context, "Coordinates", OptionsScreen.class);
+			expectSettings(context, "Free Look", OptionsScreen.class);
+			expectSettings(context, "Saturation", OptionsScreen.class);
 			expectSettings(context, "Damage Preview", SettingsScreen.class);
 			click(context, "Tab Info", "Settings");
 			check(context, TabInfoScreen.class);
@@ -274,6 +275,12 @@ public class MenuTest implements FabricClientGameTest {
 	private static void expectSettings(ClientGameTestContext context, String section, Class<?> type) {
 		click(context, section, "Settings");
 		check(context, type);
+		if (type == OptionsScreen.class) { // shared by many features, so check it's the right one's
+			String title = context.computeOnClient(mc -> mc.gui.screen().getTitle().getString());
+			if (!title.equals(section)) {
+				throw new AssertionError("FAILED: expected " + section + "'s settings, got " + title);
+			}
+		}
 		context.takeScreenshot("menu-settings-" + section.replace(" ", "-").toLowerCase());
 		context.getInput().pressKey(InputConstants.KEY_ESCAPE);
 		context.waitTicks(5);

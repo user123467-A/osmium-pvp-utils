@@ -1,4 +1,4 @@
-package osmiumpvp.potions;
+package osmiumpvp.common;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -52,7 +52,7 @@ public final class ItemList {
 		return out;
 	}
 
-	static boolean sameKind(ItemStack a, ItemStack b) {
+	public static boolean sameKind(ItemStack a, ItemStack b) {
 		return a.getItem() == b.getItem()
 				&& java.util.Objects.equals(a.get(DataComponents.POTION_CONTENTS), b.get(DataComponents.POTION_CONTENTS));
 	}
@@ -61,7 +61,7 @@ public final class ItemList {
 	 * Icons with counts, either one per line with names (list) or side by side (row).
 	 * {@code marked} (may be null) gets a highlight, e.g. the arrow your bow fires next.
 	 */
-	static Hud.Content content(List<Group> groups, boolean list, boolean names, boolean background, ItemStack marked) {
+	public static Hud.Content content(List<Group> groups, boolean list, boolean names, boolean background, ItemStack marked) {
 		Font font = Minecraft.getInstance().font;
 		int width;
 		int height;
