@@ -39,9 +39,10 @@ public class PotionTimer {
 				setEnabled(!enabled());
 			}
 		});
+		Hud.add("Potion Timers", PotionTimer::enabled, () -> Settings.get().hud, PotionTimer::spot, PotionTimer::preview, () -> Settings.get().save());
 		Platform.hud(Identifier.fromNamespaceAndPath("osmiumpvp", "potiontimer"), (g, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
-			if (!enabled() || mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() instanceof Hud.MoveScreen) {
+			if (!enabled() || mc.player == null || mc.gui.hud.isHidden() || Hud.editing()) {
 				return;
 			}
 			List<MobEffectInstance> effects = new ArrayList<>(mc.player.getActiveEffects());

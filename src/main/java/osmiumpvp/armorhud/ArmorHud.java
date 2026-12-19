@@ -36,10 +36,11 @@ public class ArmorHud {
 				setEnabled(!enabled());
 			}
 		});
+		Hud.add("Armor HUD", ArmorHud::enabled, () -> Settings.get().hud, ArmorHud::spot, ArmorHud::preview, () -> Settings.get().save());
 		Platform.hud(Identifier.fromNamespaceAndPath("osmiumpvp", "armorhud"), (g, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (!enabled() || mc.player == null || mc.player.isSpectator() || mc.gui.hud.isHidden()
-					|| mc.gui.screen() instanceof Hud.MoveScreen) {
+					|| Hud.editing()) {
 				return;
 			}
 			Hud.draw(g, Settings.get().hud, ArmorHud::spot, content(items(mc.player), stats(mc.player)));

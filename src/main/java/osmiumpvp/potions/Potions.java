@@ -29,10 +29,11 @@ public class Potions {
 				setEnabled(!enabled());
 			}
 		});
+		Hud.add("Potion Counter", Potions::enabled, () -> Settings.get().hud, Potions::spot, Potions::preview, () -> Settings.get().save());
 		Platform.hud(Identifier.fromNamespaceAndPath("osmiumpvp", "potions"), (g, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (!enabled() || mc.player == null || mc.player.isSpectator() || mc.gui.hud.isHidden()
-					|| mc.gui.screen() instanceof Hud.MoveScreen) {
+					|| Hud.editing()) {
 				return;
 			}
 			Hud.draw(g, Settings.get().hud, Potions::spot, content(ItemList.count(mc.player, Potions::counts)));

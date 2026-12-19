@@ -1,6 +1,6 @@
 mod.id = "osmiumpvp"
 mod.name = "Osmium PvP Utils"
-mod.version = "1.7.0"
+mod.version = "1.8.0"
 
 deps.fabric_loader = "0.20.1"
 loomx.loom_version = "1.19-SNAPSHOT"

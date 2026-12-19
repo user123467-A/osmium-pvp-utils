@@ -29,10 +29,11 @@ public class Arrows {
 				setEnabled(!enabled());
 			}
 		});
+		Hud.add("Arrow Counter", Arrows::enabled, () -> Settings.get().hud, Arrows::spot, Arrows::preview, () -> Settings.get().save());
 		Platform.hud(Identifier.fromNamespaceAndPath("osmiumpvp", "arrows"), (g, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (!enabled() || mc.player == null || mc.player.isSpectator() || mc.gui.hud.isHidden()
-					|| mc.gui.screen() instanceof Hud.MoveScreen) {
+					|| Hud.editing()) {
 				return;
 			}
 			ItemStack bow = bow(mc.player);

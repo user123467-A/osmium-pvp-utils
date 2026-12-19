@@ -31,10 +31,11 @@ public class HeldDurability {
 				setEnabled(!enabled());
 			}
 		});
+		Hud.add("Held Durability", HeldDurability::enabled, () -> Settings.get().hud, HeldDurability::spot, HeldDurability::preview, () -> Settings.get().save());
 		Platform.hud(Identifier.fromNamespaceAndPath("osmiumpvp", "helddurability"), (g, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (!enabled() || mc.player == null || mc.player.isSpectator() || mc.gui.hud.isHidden()
-					|| mc.gui.screen() instanceof Hud.MoveScreen) {
+					|| Hud.editing()) {
 				return;
 			}
 			Hud.draw(g, Settings.get().hud, HeldDurability::spot, content(items(mc.player)));

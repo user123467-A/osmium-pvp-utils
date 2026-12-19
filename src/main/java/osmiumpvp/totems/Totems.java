@@ -72,9 +72,10 @@ public class Totems {
 				POPS.clear();
 			}
 		});
+		Hud.add("Totem Counter", Totems::enabled, () -> Settings.get().hud, Totems::spot, Totems::preview, () -> Settings.get().save());
 		Platform.hud(Identifier.fromNamespaceAndPath("osmiumpvp", "totems"), (g, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
-			if (!enabled() || mc.player == null || mc.gui.hud.isHidden() || mc.gui.screen() instanceof Hud.MoveScreen) {
+			if (!enabled() || mc.player == null || mc.gui.hud.isHidden() || Hud.editing()) {
 				return;
 			}
 			Hud.draw(g, Settings.get().hud, Totems::spot, content(ownTotems(mc.player), others(mc.player)));

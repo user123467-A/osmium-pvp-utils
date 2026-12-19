@@ -59,10 +59,11 @@ public class InventoryHud {
 				setEnabled(!enabled());
 			}
 		});
+		Hud.add("Inventory HUD", InventoryHud::enabled, () -> Settings.get().hud, InventoryHud::spot, InventoryHud::preview, () -> Settings.get().save());
 		Platform.hud(Identifier.fromNamespaceAndPath("osmiumpvp", "inventoryhud"), (g, delta) -> {
 			Minecraft mc = Minecraft.getInstance();
 			if (!enabled() || mc.player == null || mc.player.isSpectator() || mc.gui.hud.isHidden()
-					|| mc.gui.screen() instanceof Hud.MoveScreen) {
+					|| Hud.editing()) {
 				return;
 			}
 			List<ItemStack> slots = slots(mc.player);

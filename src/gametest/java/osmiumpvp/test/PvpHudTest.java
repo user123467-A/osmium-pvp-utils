@@ -52,6 +52,7 @@ public class PvpHudTest implements FabricClientGameTest {
 			context.takeScreenshot("pvp-hud-all");
 			toggleKeys(context);
 			moveBox(context);
+			editHud(context);
 		}
 	}
 
@@ -315,5 +316,79 @@ public class PvpHudTest implements FabricClientGameTest {
 		context.takeScreenshot("pvp-hud-moved-timer");
 		context.runOnClient(mc -> mc.gui.setScreen(null));
 		System.out.println("[PvpHudTest] PASS: box moves and resizes with the mouse, and saves");
+	}
+
+	/** The menu's Edit HUD button opens every box that is on; two different boxes are moved one after the other and both save. */
+	private static void editHud(ClientGameTestContext context) {
+		context.runOnClient(mc -> mc.gui.setScreen(new osmiumpvp.menu.MenuScreen()));
+		context.waitTicks(3);
+		int[] size = context.computeOnClient(mc -> new int[] {mc.getWindow().getGuiScaledWidth(), mc.getWindow().getGuiScaledHeight(),
+				mc.getWindow().getGuiScale()});
+		int scale = size[2];
+		int[] button = context.computeOnClient(mc -> {
+			for (var child : mc.gui.screen().children()) {
+				if (child instanceof net.minecraft.client.gui.components.Button b && b.getMessage().getString().equals("Edit HUD")) {
+					return new int[] {b.getX() + b.getWidth() / 2, b.getY() + b.getHeight() / 2};
+				}
+			}
+			throw new AssertionError("FAILED: no Edit HUD button in the menu");
+		});
+		context.getInput().setCursorPos(button[0] * scale, button[1] * scale);
+		context.waitTicks(1);
+		context.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+		context.waitTicks(3);
+		List<String> names = context.computeOnClient(mc -> mc.gui.screen() instanceof Hud.MoveScreen m ? m.names() : List.of());
+		System.out.println("[PvpHudTest] Edit HUD boxes: " + names);
+		if (!names.containsAll(List.of("Potion Timers", "Armor HUD", "Potion Counter", "Arrow Counter", "Totem Counter"))
+				|| names.contains("Inventory HUD")) {
+			throw new AssertionError("FAILED: Edit HUD should list the boxes that are on (not Inventory HUD, which is off): " + names);
+		}
+		context.takeScreenshot("edit-hud");
+		// Armor HUD to the bottom-right corner, then grow it by scrolling over it; then Potion Timers to the bottom-left.
+		context.runOnClient(mc -> {
+			Hud.MoveScreen m = (Hud.MoveScreen) mc.gui.screen();
+			m.select("Armor HUD");
+			m.moveTo(100000, 100000);
+		});
+		context.getInput().setCursorPos((size[0] - 3) * scale, (size[1] - 3) * scale);
+		context.waitTicks(1);
+		context.getInput().scroll(1);
+		context.waitTicks(1);
+		context.runOnClient(mc -> {
+			Hud.MoveScreen m = (Hud.MoveScreen) mc.gui.screen();
+			m.select("Potion Timers");
+			m.moveTo(0, 100000);
+		});
+		context.waitTicks(2);
+		context.takeScreenshot("edit-hud-moved");
+		context.runOnClient(mc -> mc.gui.screen().onClose());
+		context.waitTicks(3);
+		float[] got = context.computeOnClient(mc -> {
+			var a = osmiumpvp.armorhud.Settings.get().hud;
+			var t = osmiumpvp.potiontimer.Settings.get().hud;
+			return new float[] {a.x, a.y, a.scale, t.x, t.y, t.scale};
+		});
+		System.out.println("[PvpHudTest] Edit HUD result: " + java.util.Arrays.toString(got));
+		if (got[0] != 1 || got[1] != 1 || Math.abs(got[2] - 1.1f) > 0.001f || got[3] != 0 || got[4] != 1 || Math.abs(got[5] - 1.1f) > 0.001f) {
+			throw new AssertionError("FAILED: Edit HUD did not move Armor HUD bottom-right at 110% and Potion Timers bottom-left");
+		}
+		boolean saved = context.computeOnClient(mc -> {
+			try {
+				return Files.readString(osmiumpvp.platform.Platform.configDir().resolve("osmiumpvp-armorhud.json")).contains("\"scale\": 1.1");
+			} catch (java.io.IOException e) {
+				return false;
+			}
+		});
+		if (!saved) {
+			throw new AssertionError("FAILED: Edit HUD did not save the Armor HUD box");
+		}
+		if (context.computeOnClient(mc -> mc.gui.screen() instanceof osmiumpvp.menu.MenuScreen)) {
+			context.runOnClient(mc -> mc.gui.setScreen(null));
+		} else {
+			throw new AssertionError("FAILED: Done in Edit HUD did not go back to the menu");
+		}
+		context.waitTicks(2);
+		context.takeScreenshot("pvp-hud-after-edit");
+		System.out.println("[PvpHudTest] PASS: Edit HUD moves any box, one after another, and saves");
 	}
 }
