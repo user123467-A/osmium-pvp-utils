@@ -10,11 +10,12 @@ import com.llamalad7.mixinextras.sugar.Local;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
+import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 import net.minecraft.world.entity.Entity;
 
 import osmiumpvp.totems.Totems;
 
-/** Passes entity events (totem pops, deaths) to the totem counter. */
+/** Passes entity events (totem pops, deaths) and chat lines (death messages) to the totem counter. */
 @Mixin(ClientPacketListener.class)
 public class ClientPacketListenerMixin {
 	@Inject(method = "handleEntityEvent", at = @At("HEAD"))
@@ -27,6 +28,13 @@ public class ClientPacketListenerMixin {
 		Entity entity = packet.getEntity(mc.level);
 		if (entity != null) {
 			Totems.onEntityEvent(entity, packet.getEventId());
+		}
+	}
+
+	@Inject(method = "handleSystemChat", at = @At("HEAD"))
+	private void osmiumpvp$systemChat(CallbackInfo ci, @Local(argsOnly = true) ClientboundSystemChatPacket packet) {
+		if (Minecraft.getInstance().isSameThread() && !packet.overlay()) {
+			Totems.onChat(packet.content());
 		}
 	}
 }

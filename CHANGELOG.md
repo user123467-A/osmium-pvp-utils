@@ -2,6 +2,11 @@
 
 The newest version comes first; the upload uses the notes under the first heading.
 
+## 1.8.1
+
+- Totem Counter: a player's count now also resets on servers when they die.
+- Totem Counter: new Show pops setting to show pops above heads, on the side, or both.
+
 ## 1.8.0
 
 - Edit HUD: a new button in the menu shows every box on your screen at once. Drag any of them to move it, scroll over one to resize it. With both Osmium mods installed it shows the boxes of both.
