@@ -2,6 +2,10 @@
 
 The newest version comes first; the upload uses the notes under the first heading.
 
+## 1.9.0
+
+- Heal Timing: an icon by the crosshair shows when to eat, use a golden or notch apple, or drink a healing potion, based on your health, hunger and recent damage. Items only in your inventory show faded.
+
 ## 1.8.1
 
 - Totem Counter: a player's count now also resets on servers when they die.
