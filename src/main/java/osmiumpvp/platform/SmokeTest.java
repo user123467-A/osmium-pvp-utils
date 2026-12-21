@@ -107,6 +107,7 @@ public final class SmokeTest {
 		step("held-durability-settings", () -> menu("Held Durability|Settings"));
 		step("hitboxes-settings", () -> menu("Hitboxes|Settings"));
 		step("mace-preview-settings", () -> menu("Mace Preview|Settings"));
+		step("heal-timing-settings", () -> menu("Heal Timing|Settings"));
 		step("block-highlight-settings", () -> menu("Block Highlight|Settings"));
 		step("pick-blocks", () -> open(new osmiumpvp.blockhighlight.PickScreen(null)));
 		step("fps-ping-settings", () -> menu("FPS & Ping|Settings"));
@@ -255,6 +256,20 @@ public final class SmokeTest {
 			osmiumpvp.damagepreview.DamagePreview.setEnabled(true);
 			command("execute as @p at @s run tp @s ~ 181 ~ 0 10");
 		});
+		// Heal Timing: a healing potion in the hotbar at 4 hearts should show the potion outline by the crosshair.
+		step("heal-timing-setup", () -> {
+			open(null);
+			osmiumpvp.healtiming.HealTiming.setEnabled(true);
+			command("item replace entity @p hotbar.0 with minecraft:splash_potion[potion_contents={potion:\"minecraft:strong_healing\"}]");
+			command("effect give @p minecraft:instant_damage 1 1");
+		});
+		step("heal-timing", () -> {
+			var advice = osmiumpvp.healtiming.HealTiming.advice();
+			if (advice == null || advice.kind() != osmiumpvp.healtiming.HealTiming.Kind.POTION) {
+				throw new IllegalStateException("heal timing: " + advice);
+			}
+		});
+		step("heal-timing-done", () -> command("effect give @p minecraft:instant_health 1 1"));
 		step("hud", () -> {
 			open(null);
 			command("effect give @p minecraft:strength 95 1");

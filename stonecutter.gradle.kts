@@ -164,6 +164,7 @@ stonecutter parameters {
         swap(pre1215, "MobEffects.STRENGTH", "MobEffects.DAMAGE_BOOST")
         swap(pre1215, "MobEffects.SPEED", "MobEffects.MOVEMENT_SPEED")
         swap(pre1215, "MobEffects.SLOWNESS", "MobEffects.MOVEMENT_SLOWDOWN")
+        swap(pre1215, "MobEffects.INSTANT_HEALTH", "MobEffects.HEAL")
         swap(pre1215, "getInventory().getNonEquipmentItems()", "getInventory().items")
 
         // Before 1.21.2 (1.21 and 1.21.1).

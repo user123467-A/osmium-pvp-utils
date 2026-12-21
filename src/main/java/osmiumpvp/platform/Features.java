@@ -43,6 +43,7 @@ final class Features {
 		new osmiumpvp.helddurability.HeldDurability().onInitializeClient();
 		new osmiumpvp.hitboxes.Hitboxes().onInitializeClient();
 		new osmiumpvp.macepreview.MacePreview().onInitializeClient();
+		new osmiumpvp.healtiming.HealTiming().onInitializeClient();
 		new osmiumpvp.blockhighlight.BlockHighlight().onInitializeClient();
 		// Development-only smoke test (see SmokeTest, which isn't in release jars).
 		if (System.getProperty("osmiumpvp.smoketest") != null) {

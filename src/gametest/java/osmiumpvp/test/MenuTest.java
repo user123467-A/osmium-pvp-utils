@@ -42,7 +42,7 @@ public class MenuTest implements FabricClientGameTest {
 			}
 			List<String> labels = labels(context);
 			System.out.println("[MenuTest] buttons: " + labels);
-			List<String> want = List.of("Damage Preview|ON", "Damage Preview|Settings", "Hitboxes|OFF", "Hitboxes|Settings", "Mace Preview|OFF", "Mace Preview|Settings",
+			List<String> want = List.of("Damage Preview|ON", "Damage Preview|Settings", "Hitboxes|OFF", "Hitboxes|Settings", "Mace Preview|OFF", "Mace Preview|Settings", "Heal Timing|ON", "Heal Timing|Settings",
 					"Totem Counter|ON", "Totem Counter|Settings", "Potion Timers|ON", "Potion Timers|Settings",
 					"Potion Counter|ON", "Potion Counter|Settings", "Arrow Counter|ON", "Arrow Counter|Settings",
 					"Armor HUD|ON", "Armor HUD|Settings", "Held Durability|ON", "Held Durability|Settings",
@@ -80,6 +80,7 @@ public class MenuTest implements FabricClientGameTest {
 			expectSettings(context, "Held Durability", OptionsScreen.class);
 			expectSettings(context, "Hitboxes", OptionsScreen.class);
 			expectSettings(context, "Mace Preview", OptionsScreen.class);
+			expectSettings(context, "Heal Timing", OptionsScreen.class);
 			expectSettings(context, "Block Highlight", OptionsScreen.class);
 			expectSettings(context, "FPS & Ping", OptionsScreen.class);
 			expectSettings(context, "Coordinates", OptionsScreen.class);

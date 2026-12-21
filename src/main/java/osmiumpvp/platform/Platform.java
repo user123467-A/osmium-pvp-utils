@@ -378,12 +378,12 @@ public final class Platform {
 	/** NeoForge stand-in for the fabric.mod.json menu entrypoints: keep in step with fabric.mod.json. */
 	static final Map<String, List<String>> ENTRYPOINTS = Map.of(
 			"osmiumpvp_menu", List.of("osmiumpvp.packs.PacksMenu", "osmiumpvp.damagepreview.DamagePreviewMenu", "osmiumpvp.tabinfo.TabInfoMenu", "osmiumpvp.potiontimer.PotionTimerMenu", "osmiumpvp.armorhud.ArmorHudMenu", "osmiumpvp.inventoryhud.InventoryHudMenu", "osmiumpvp.totems.TotemsMenu", "osmiumpvp.potions.PotionsMenu", "osmiumpvp.arrows.ArrowsMenu",
-					"osmiumpvp.helddurability.HeldDurabilityMenu", "osmiumpvp.hitboxes.HitboxesMenu", "osmiumpvp.macepreview.MacePreviewMenu", "osmiumpvp.blockhighlight.BlockHighlightMenu", "osmiumpvp.fpsping.FpsPingMenu",
+					"osmiumpvp.helddurability.HeldDurabilityMenu", "osmiumpvp.hitboxes.HitboxesMenu", "osmiumpvp.macepreview.MacePreviewMenu", "osmiumpvp.healtiming.HealTimingMenu", "osmiumpvp.blockhighlight.BlockHighlightMenu", "osmiumpvp.fpsping.FpsPingMenu",
 					"osmiumpvp.coords.CoordsMenu", "osmiumpvp.freelook.FreeLookMenu", "osmiumpvp.saturation.SaturationMenu"),
 			"osmiumpvp_commands", List.of("osmiumpvp.packs.PacksMenu$Commands", "osmiumpvp.damagepreview.DamagePreviewMenu$Commands"),
 			// With Osmium Utils installed, menu/mixin/OsmiumUtilsEntrypointsMixin adds these to its menu.
 			"myutils_menu", List.of("osmiumpvp.damagepreview.CrosshairMenu", "osmiumpvp.potiontimer.PotionTimerMenu", "osmiumpvp.armorhud.ArmorHudMenu", "osmiumpvp.inventoryhud.InventoryHudMenu", "osmiumpvp.totems.TotemsMenu", "osmiumpvp.potions.PotionsMenu", "osmiumpvp.arrows.ArrowsMenu",
-					"osmiumpvp.helddurability.HeldDurabilityMenu", "osmiumpvp.hitboxes.HitboxesMenu", "osmiumpvp.macepreview.MacePreviewMenu", "osmiumpvp.blockhighlight.BlockHighlightMenu",
+					"osmiumpvp.helddurability.HeldDurabilityMenu", "osmiumpvp.hitboxes.HitboxesMenu", "osmiumpvp.macepreview.MacePreviewMenu", "osmiumpvp.healtiming.HealTimingMenu", "osmiumpvp.blockhighlight.BlockHighlightMenu",
 					"osmiumpvp.fpsping.FpsPingMenu$ForOsmiumUtils", "osmiumpvp.coords.CoordsMenu$ForOsmiumUtils", "osmiumpvp.freelook.FreeLookMenu$ForOsmiumUtils", "osmiumpvp.saturation.SaturationMenu$ForOsmiumUtils"));
 
 	//? if neoforge {
